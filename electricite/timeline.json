@@ -1,0 +1,300 @@
+{
+ "total": 591.8,
+ "scenes": [
+  {
+   "start": 0,
+   "dur": 14,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 14,
+   "dur": 17,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 31,
+   "dur": 3.8,
+   "card": true,
+   "num": "01",
+   "col": "#3ee8ff"
+  },
+  {
+   "start": 34.8,
+   "dur": 34,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 68.8,
+   "dur": 3.8,
+   "card": true,
+   "num": "02",
+   "col": "#3ee8ff"
+  },
+  {
+   "start": 72.6,
+   "dur": 21,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 93.6,
+   "dur": 22,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 115.6,
+   "dur": 3.8,
+   "card": true,
+   "num": "03",
+   "col": "#ffd23f"
+  },
+  {
+   "start": 119.39999999999999,
+   "dur": 21,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 140.39999999999998,
+   "dur": 22,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 162.39999999999998,
+   "dur": 3.8,
+   "card": true,
+   "num": "04",
+   "col": "#ff4d6d"
+  },
+  {
+   "start": 166.2,
+   "dur": 22,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 188.2,
+   "dur": 21,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 209.2,
+   "dur": 3.8,
+   "card": true,
+   "num": "05",
+   "col": "#3dffa0"
+  },
+  {
+   "start": 213,
+   "dur": 30,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 243,
+   "dur": 3.8,
+   "card": true,
+   "num": "06",
+   "col": "#ff9a3c"
+  },
+  {
+   "start": 246.8,
+   "dur": 21,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 267.8,
+   "dur": 21,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 288.8,
+   "dur": 3.8,
+   "card": true,
+   "num": "07",
+   "col": "#a78bff"
+  },
+  {
+   "start": 292.6,
+   "dur": 32,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 324.6,
+   "dur": 3.8,
+   "card": true,
+   "num": "08",
+   "col": "#ffd23f"
+  },
+  {
+   "start": 328.40000000000003,
+   "dur": 28,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 356.40000000000003,
+   "dur": 40,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 396.40000000000003,
+   "dur": 3.8,
+   "card": true,
+   "num": "09",
+   "col": "#3dffa0"
+  },
+  {
+   "start": 400.20000000000005,
+   "dur": 24,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 424.20000000000005,
+   "dur": 26,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 450.20000000000005,
+   "dur": 22,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 472.20000000000005,
+   "dur": 3.8,
+   "card": true,
+   "num": "10",
+   "col": "#a78bff"
+  },
+  {
+   "start": 476.00000000000006,
+   "dur": 24,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 500.00000000000006,
+   "dur": 16,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 516,
+   "dur": 3.8,
+   "card": true,
+   "num": "11",
+   "col": "#ff4d6d"
+  },
+  {
+   "start": 519.8,
+   "dur": 24,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 543.8,
+   "dur": 32,
+   "card": false,
+   "num": null,
+   "col": null
+  },
+  {
+   "start": 575.8,
+   "dur": 16,
+   "card": false,
+   "num": null,
+   "col": null
+  }
+ ],
+ "chapters": [
+  {
+   "num": "01",
+   "title": "L'atome",
+   "start": 31
+  },
+  {
+   "num": "02",
+   "title": "Le courant",
+   "start": 68.8
+  },
+  {
+   "num": "03",
+   "title": "La tension",
+   "start": 115.6
+  },
+  {
+   "num": "04",
+   "title": "La résistance",
+   "start": 162.39999999999998
+  },
+  {
+   "num": "05",
+   "title": "Le circuit",
+   "start": 209.2
+  },
+  {
+   "num": "06",
+   "title": "La puissance",
+   "start": 243
+  },
+  {
+   "num": "07",
+   "title": "Continu & alternatif",
+   "start": 288.8
+  },
+  {
+   "num": "08",
+   "title": "Le réseau",
+   "start": 324.6
+  },
+  {
+   "num": "09",
+   "title": "Ta maison",
+   "start": 396.40000000000003
+  },
+  {
+   "num": "10",
+   "title": "Tes appareils",
+   "start": 472.20000000000005
+  },
+  {
+   "num": "11",
+   "title": "Sécurité",
+   "start": 516
+  }
+ ]
+}

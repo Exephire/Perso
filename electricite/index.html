@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'électricité — la masterclass</title>
+<meta name="claude:search" content="Vidéo animée en motion design qui explique les bases de l'électricité aux débutants complets, en français. On la regarde comme un film avec lecture, pause, barre de progression et saut de chapitre. Style néon sur fond sombre, avec atomes, électrons, circuits, réseau électrique et maison en coupe. Cours de vulgarisation sur la tension, le courant, la résistance et la puissance.">
+<style>
+  @font-face { font-family: 'Inter Display'; font-weight: 900; src: url(fonts/InterDisplay-Black.otf); }
+  @font-face { font-family: 'Inter Display'; font-weight: 700 800; src: url(fonts/InterDisplay-Bold.otf); }
+  @font-face { font-family: 'Inter'; font-weight: 500; src: url(fonts/Inter-Medium.otf); }
+  @font-face { font-family: 'Inter'; font-weight: 600; src: url(fonts/Inter-SemiBold.otf); }
+  @font-face { font-family: 'Inter'; font-weight: 700 900; src: url(fonts/Inter-Bold.otf); }
+  html, body { margin: 0; height: 100%; background: #020409; color: #eef2ff; font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+  #stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; width: min(100vw, calc(100vh * 16 / 9)); height: auto; aspect-ratio: 16 / 9; }
+  body.capture canvas { width: 1920px; height: 1080px; }
+  #ui { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 22px 18px; background: linear-gradient(transparent, rgba(2,4,9,.92));
+        display: flex; flex-direction: column; gap: 10px; transition: opacity .35s; }
+  body.idle #ui { opacity: 0; }
+  body.capture #ui, body.capture #start { display: none; }
+  #bar { position: relative; height: 22px; cursor: pointer; }
+  #track { position: absolute; left: 0; right: 0; top: 9px; height: 4px; background: #1c2747; border-radius: 2px; }
+  #fill { position: absolute; left: 0; top: 9px; height: 4px; background: #3ee8ff; border-radius: 2px; }
+  .tick { position: absolute; top: 5px; width: 2px; height: 12px; background: #8590b0; opacity: .6; }
+  #row { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+  button { background: none; border: 1px solid #2b3760; color: #eef2ff; border-radius: 8px; padding: 6px 12px; font: 600 14px Inter, sans-serif; cursor: pointer; }
+  button:hover { border-color: #3ee8ff; color: #3ee8ff; }
+  #time { font-variant-numeric: tabular-nums; color: #8590b0; }
+  #chap { flex: 1; color: #eef2ff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  select { background: #0b1226; color: #eef2ff; border: 1px solid #2b3760; border-radius: 8px; padding: 6px 8px; font: 500 14px Inter, sans-serif; }
+  #start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(2,4,9,.55); cursor: pointer; }
+  #start div { border: 2px solid #ffd23f; color: #ffd23f; padding: 18px 34px; border-radius: 999px; font: 800 22px 'Inter Display', Inter, sans-serif; letter-spacing: 3px; backdrop-filter: blur(6px); }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div id="start"><div>▶&nbsp; LANCER LA MASTERCLASS</div></div>
+<div id="ui">
+  <div id="bar"><div id="track"></div><div id="fill"></div></div>
+  <div id="row">
+    <button id="play">▶ Lecture</button>
+    <span id="time">0:00 / 0:00</span>
+    <span id="chap"></span>
+    <select id="jump"><option value="">Aller au chapitre…</option></select>
+    <button id="mute">Son : oui</button>
+    <button id="fs">Plein écran</button>
+  </div>
+</div>
+<script src="core.js"></script>
+<script src="scenes_a.js"></script>
+<script src="scenes_b.js"></script>
+<script>
+(() => {
+  const capture = location.search.includes('capture');
+  if (capture) document.body.classList.add('capture');
+  const fonts = ['900 20px "Inter Display"', '800 20px "Inter Display"', '500 20px Inter', '600 20px Inter', '700 20px Inter'];
+  window.ready = Promise.all(fonts.map(f => document.fonts.load(f))).then(() => document.fonts.ready).then(() => { render(0); return true; });
+  window.render = render;
+  window.TOTAL = TOTAL;
+  window.TIMELINE = { total: TOTAL, scenes: SCENES.map(s => ({ start: s.start, dur: s.dur, card: !!s.card, num: s.num || null, col: s.col || null })), chapters: CHAPTERS.map(c => ({ num: c.num, title: c.title, start: c.start })) };
+  if (capture) return;
+
+  // ----- lecteur
+  const audio = new Audio('soundtrack.mp3'); audio.preload = 'auto';
+  let hasAudio = true; audio.addEventListener('error', () => { hasAudio = false; });
+  let playing = false, t = 0, last = 0;
+  const $ = id => document.getElementById(id);
+  const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  CHAPTERS.forEach(c => {
+    const o = document.createElement('option'); o.value = c.start; o.textContent = c.num + ' · ' + c.title; $('jump').appendChild(o);
+    const k = document.createElement('div'); k.className = 'tick'; k.style.left = (c.start / TOTAL * 100) + '%'; $('bar').appendChild(k);
+  });
+  function seek(s) { t = clamp(s, 0, TOTAL); if (hasAudio) try { audio.currentTime = t; } catch (e) {} draw(); }
+  function setPlay(p) {
+    playing = p; $('play').textContent = p ? '❚❚ Pause' : '▶ Lecture';
+    if (hasAudio) { if (p) { audio.currentTime = t; audio.play().catch(() => {}); } else audio.pause(); }
+    last = performance.now();
+  }
+  function draw() {
+    render(t);
+    $('fill').style.width = (t / TOTAL * 100) + '%';
+    $('time').textContent = fmtT(t) + ' / ' + fmtT(TOTAL);
+    const c = [...CHAPTERS].reverse().find(c => t >= c.start);
+    $('chap').textContent = c ? 'Chapitre ' + c.num + ' — ' + c.title : 'Introduction';
+  }
+  function loop(now) {
+    if (playing) {
+      if (hasAudio && !audio.paused && Math.abs(audio.currentTime - t) < 1) t = audio.currentTime; else t += (now - last) / 1000;
+      if (t >= TOTAL) { t = TOTAL; setPlay(false); }
+    }
+    last = now; draw(); requestAnimationFrame(loop);
+  }
+  $('start').onclick = () => { $('start').remove(); setPlay(true); };
+  $('play').onclick = () => setPlay(!playing);
+  $('mute').onclick = () => { audio.muted = !audio.muted; $('mute').textContent = 'Son : ' + (audio.muted ? 'non' : 'oui'); };
+  $('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  $('jump').onchange = e => { if (e.target.value !== '') seek(+e.target.value + .01); e.target.value = ''; };
+  $('bar').onclick = e => { const r = $('bar').getBoundingClientRect(); seek((e.clientX - r.left) / r.width * TOTAL); };
+  addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); if ($('start')) $('start').click(); else setPlay(!playing); }
+    if (e.code === 'ArrowRight') seek(t + 5); if (e.code === 'ArrowLeft') seek(t - 5);
+  });
+  let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => playing && document.body.classList.add('idle'), 2500); });
+  window.ready.then(() => requestAnimationFrame(loop));
+})();
+</script>
+</body>
+</html>
