@@ -346,11 +346,34 @@ const SCENES = [];
 let TOTAL = 0;
 const CHAPTERS = [];
 function scene(o) { SCENES.push(o); }
-function chapterCard(num, title, sub, col) { scene({ card: true, num, title, sub, col, dur: 3.8, chap: num, chapTitle: title }); }
+const NUMW = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze'];
+function chapterCard(num, title, sub, col) { scene({ card: true, num, title, sub, col, dur: 3.8, chap: num, chapTitle: title, vo: [[.65, `Chapitre ${NUMW[+num]}. ${title}.`]] }); }
 
+// Déformation temporelle : chaque légende dure au moins le temps de sa voix off.
+// sc.vdur = durée « visuelle » d'origine, sc.dur = durée réelle ; sc.warp = [[visuel, réel], ...]
+function buildWarp(sc, voice) {
+  sc.vdur = sc.dur;
+  const pts = [[0, 0]];
+  let v = 0, r = 0;
+  if (voice && sc.caps) {
+    sc.caps.forEach((c, k) => {
+      if (c[0] > v) { r += c[0] - v; v = c[0]; pts.push([v, r]); }
+      const need = (voice.caps[k] || 0) + .6;
+      r += Math.max(c[1] - c[0], need); v = c[1]; pts.push([v, r]);
+    });
+  }
+  r += sc.vdur - v; pts.push([sc.vdur, r]);
+  sc.warp = pts; sc.dur = r;
+}
+function warpV(sc, rt) { // réel → visuel
+  const w = sc.warp;
+  for (let i = 1; i < w.length; i++) if (rt <= w[i][1]) return lerp(w[i - 1][0], w[i][0], (rt - w[i - 1][1]) / ((w[i][1] - w[i - 1][1]) || 1));
+  return sc.vdur;
+}
 function buildTimeline() {
   let s = 0;
   let cur = null;
+  SCENES.forEach((sc, i) => buildWarp(sc, window.VOICE && window.VOICE[i]));
   for (const sc of SCENES) {
     sc.start = s; s += sc.dur;
     if (sc.card) { cur = { num: sc.num, title: sc.chapTitle, col: sc.col, start: sc.start }; CHAPTERS.push(cur); }
@@ -480,7 +503,7 @@ function drawHUD(t, sc) {
 
 // carte de chapitre
 function drawCard(lt, sc) {
-  const d = sc.dur, out = ap(lt, d - .55, .55, E.in);
+  const d = sc.vdur, out = ap(lt, d - .55, .55, E.in);
   const col = sc.col;
   // balayage lumineux
   const sw = ap(lt, 0, .9, E.ioExpo);
@@ -515,12 +538,12 @@ function sceneAt(t) {
 }
 function render(t) {
   t = clamp(t, 0, TOTAL - 1e-3);
-  const sc = sceneAt(t), lt = t - sc.start;
+  const sc = sceneAt(t), lt = warpV(sc, t - sc.start);
   CUR = sc;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   drawBG(t, sc.tint);
   // fondu enchaîné doux en entrée / sortie de scène
-  const fin = sc.noFadeIn ? 1 : ap(lt, 0, .5), fout = sc.noFadeOut ? 1 : 1 - ap(lt, sc.dur - .45, .45, E.in);
+  const fin = sc.noFadeIn ? 1 : ap(lt, 0, .5), fout = sc.noFadeOut ? 1 : 1 - ap(lt, sc.vdur - .45, .45, E.in);
   ENV = Math.min(fin, fout);
   ctx.save();
   const z = 1 + (1 - fin) * .025 - (1 - fout) * .02;
@@ -531,7 +554,7 @@ function render(t) {
   // légendes
   const cap = (sc.caps || []).find(c => lt >= c[0] && lt < c[1]);
   const bandA = (sc.caps && sc.caps.length) ? 1 : 0;
-  drawCaptionBand(bandA * Math.min(ap(lt, 0, .4), 1 - ap(lt, sc.dur - .4, .4)));
+  drawCaptionBand(bandA * Math.min(ap(lt, 0, .4), 1 - ap(lt, sc.vdur - .4, .4)));
   if (cap) drawCaption(cap[2], lt - cap[0], cap[1] - cap[0]);
   drawHUD(t, sc);
   drawOverlay(t);

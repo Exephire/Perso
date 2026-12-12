@@ -178,8 +178,9 @@ def crackle(d):
     return highpass(lowpass(x, 7000), 1500) * 3
 
 
-def at(i, lt):
-    return S[i] + lt
+def at(i, lt):  # temps local « visuel » de la scène i → temps réel (timeline étirée par la voix)
+    w = np.array(TL['scenes'][i]['warp'])
+    return S[i] + float(np.interp(lt, w[:, 0], w[:, 1]))
 
 
 # intro : montée + éclair
@@ -222,7 +223,7 @@ for lt in (12.6, 19.0):
 # compteur
 add(chime(24, 0.8), at(17, 9), 0.06)
 # bourdonnement 50 Hz (discret) dans la scène alternatif
-t = tt(TL['scenes'][19]['dur'] - 12.4)
+t = tt(S[20] - at(19, 12.4))
 hum = (np.sin(2 * np.pi * 100 * t) + 0.3 * np.sin(2 * np.pi * 200 * t)) * np.minimum(1, t / 1.5) * np.minimum(1, (t[-1] - t) / 1)
 add(hum, at(19, 12.4), 0.02)
 # disjoncteur et différentiel : CLAC
@@ -241,13 +242,41 @@ for i, n in enumerate([5, 9, 12, 17, 21]):
     add(chime(n, 4.0), at(33, 6.35 + i * 0.07), 0.06, -0.5 + i * 0.25)
 add(whoosh(2.0, True), at(33, 4.3), 0.15)
 
+# ---------------------------------------------------------------- voix off + ducking
+vox = np.zeros(N, dtype=np.float32)
+duck = np.zeros(N, dtype=np.float32)
+VD = os.path.join(HERE, 'voice')
+def place(path, t0):
+    if not os.path.exists(path):
+        return
+    with wave.open(path) as w:
+        sr, x = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float32) / 32768
+    if sr != SR:
+        x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x)
+    i = int(t0 * SR); x = x[: N - i]
+    vox[i:i + len(x)] += x
+    a, b = max(0, i - int(.25 * SR)), min(N, i + len(x) + int(.35 * SR))
+    duck[a:b] = 1
+for i, sc in enumerate(TL['scenes']):
+    for k, c in enumerate(sc['caps']):
+        place(os.path.join(VD, f's{i:02d}_c{k}.wav'), at(i, c[0]) + 0.15)
+    for k, v in enumerate(sc['vo']):
+        place(os.path.join(VD, f's{i:02d}_v{k}.wav'), at(i, v[0]))
+# enveloppe lissée (≈ 200 ms)
+kern = np.ones(int(.2 * SR), dtype=np.float32); kern /= kern.sum()
+duck = np.convolve(duck, kern, mode='same')
+mix *= (1 - 0.5 * duck)[:, None]
+vox = highpass(vox, 90)
+vox /= np.abs(vox).max() / 0.9
+mix /= np.percentile(np.abs(mix), 99.9) / 0.55
+mix = np.tanh(mix) * 0.42
+mix += (vox * 1.0)[:, None]
+
 # ---------------------------------------------------------------- master
 fade = np.ones(N, dtype=np.float32)
 fade[-int(2.5 * SR):] = np.linspace(1, 0, int(2.5 * SR))
 fade[: int(0.05 * SR)] = np.linspace(0, 1, int(0.05 * SR))
 mix *= fade[:, None]
-mix /= np.percentile(np.abs(mix), 99.9) / 0.55
-mix = np.tanh(mix)
 mix /= np.abs(mix).max() / 0.89
 
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'soundtrack.wav')

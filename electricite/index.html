@@ -47,6 +47,7 @@
     <button id="fs">Plein écran</button>
   </div>
 </div>
+<script src="voice.js" onerror="0"></script>
 <script src="core.js"></script>
 <script src="scenes_a.js"></script>
 <script src="scenes_b.js"></script>
@@ -58,7 +59,7 @@
   window.ready = Promise.all(fonts.map(f => document.fonts.load(f))).then(() => document.fonts.ready).then(() => { render(0); return true; });
   window.render = render;
   window.TOTAL = TOTAL;
-  window.TIMELINE = { total: TOTAL, scenes: SCENES.map(s => ({ start: s.start, dur: s.dur, card: !!s.card, num: s.num || null, col: s.col || null })), chapters: CHAPTERS.map(c => ({ num: c.num, title: c.title, start: c.start })) };
+  window.TIMELINE = { total: TOTAL, scenes: SCENES.map(s => ({ start: s.start, dur: s.dur, vdur: s.vdur, warp: s.warp, card: !!s.card, num: s.num || null, title: s.title || null, caps: (s.caps || []).map(c => [c[0], c[1], c[2]]), vo: s.vo || [] })), chapters: CHAPTERS.map(c => ({ num: c.num, title: c.title, start: c.start })) };
   if (capture) return;
 
   // ----- lecteur

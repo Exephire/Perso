@@ -1,300 +1,1995 @@
 {
- "total": 591.8,
+ "total": 643.4210000000002,
  "scenes": [
   {
    "start": 0,
    "dur": 14,
+   "vdur": 14,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     7.6,
+     7.6
+    ],
+    [
+     13.6,
+     13.6
+    ],
+    [
+     14,
+     14
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     7.6,
+     13.6,
+     "Elle est {y:partout} autour de toi… mais c'est quoi, au juste ?"
+    ]
+   ],
+   "vo": [
+    [
+     2.5,
+     "L'électricité. La masterclass."
+    ]
+   ]
   },
   {
    "start": 14,
-   "dur": 17,
+   "dur": 17.29,
+   "vdur": 17,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     7.4,
+     7.4
+    ],
+    [
+     7.6,
+     7.6
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     12.2,
+     12.2
+    ],
+    [
+     16.7,
+     16.99
+    ],
+    [
+     17,
+     17.29
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     7.4,
+     "Ta lampe, ton téléphone, ton frigo, le train, ton ordi, ta maison…"
+    ],
+    [
+     7.6,
+     12,
+     "… tout ça fonctionne grâce à {y:l'électricité}."
+    ],
+    [
+     12.2,
+     16.7,
+     "En quelques minutes, tu vas comprendre comment ça marche. {c:Vraiment.}"
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 31,
+   "start": 31.29,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "01",
-   "col": "#3ee8ff"
+   "title": "L'atome",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre un. L'atome."
+    ]
+   ]
   },
   {
-   "start": 34.8,
-   "dur": 34,
+   "start": 35.089999999999996,
+   "dur": 36.638,
+   "vdur": 34,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.5,
+     6.119
+    ],
+    [
+     5.7,
+     6.319
+    ],
+    [
+     10.6,
+     11.219
+    ],
+    [
+     11,
+     11.619
+    ],
+    [
+     16.4,
+     18.011
+    ],
+    [
+     16.6,
+     18.211000000000002
+    ],
+    [
+     22,
+     23.611
+    ],
+    [
+     22.4,
+     24.011
+    ],
+    [
+     28,
+     29.611
+    ],
+    [
+     28.2,
+     29.811
+    ],
+    [
+     33.6,
+     36.238
+    ],
+    [
+     34,
+     36.638
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.5,
+     "Prenons un simple fil électrique. À l'intérieur : du {k:cuivre}, un métal."
+    ],
+    [
+     5.7,
+     10.6,
+     "Zoomons… encore… jusqu'aux briques de la matière : les {c:atomes}."
+    ],
+    [
+     11,
+     16.4,
+     "Au centre, le {r:noyau}. Autour, des particules minuscules qui tournent : les {c:électrons}."
+    ],
+    [
+     16.6,
+     22,
+     "Chaque électron porte une toute petite charge électrique {c:négative (−)}."
+    ],
+    [
+     22.4,
+     28,
+     "Dans un métal, certains électrons sont {c:libres} : ils sautent d'atome en atome."
+    ],
+    [
+     28.2,
+     33.6,
+     "Un fil de cuivre en contient des {y:milliards de milliards}. Ils n'attendent qu'une chose : qu'on les pousse."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 68.8,
+   "start": 71.728,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "02",
-   "col": "#3ee8ff"
+   "title": "Le courant",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre deux. Le courant."
+    ]
+   ]
   },
   {
-   "start": 72.6,
+   "start": 75.52799999999999,
    "dur": 21,
+   "vdur": 21,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.8,
+     5.8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     11.4,
+     11.4
+    ],
+    [
+     11.6,
+     11.6
+    ],
+    [
+     20.6,
+     20.6
+    ],
+    [
+     21,
+     21
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.8,
+     "Quand tous ces électrons avancent {c:dans le même sens}, on obtient un {c:courant électrique}."
+    ],
+    [
+     6,
+     11.4,
+     "Le courant, c'est le {c:nombre d'électrons} qui passent à un endroit, à chaque seconde."
+    ],
+    [
+     11.6,
+     20.6,
+     "On l'appelle l'{c:intensité}, et on la mesure en {c:ampères (A)}."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 93.6,
-   "dur": 22,
+   "start": 96.52799999999999,
+   "dur": 24.978,
+   "vdur": 22,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5.2,
+     5.2
+    ],
+    [
+     10,
+     10.641
+    ],
+    [
+     10.3,
+     10.941
+    ],
+    [
+     15.8,
+     16.441000000000003
+    ],
+    [
+     16,
+     16.641000000000002
+    ],
+    [
+     21.6,
+     24.578000000000003
+    ],
+    [
+     22,
+     24.978
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5,
+     "Pense à de l'{b:eau dans un tuyau}."
+    ],
+    [
+     5.2,
+     10,
+     "Le courant électrique, c'est comme le {c:débit} : la quantité qui circule à chaque seconde."
+    ],
+    [
+     10.3,
+     15.8,
+     "Les électrons, eux, avancent très lentement… à peine {y:quelques millimètres par minute} !"
+    ],
+    [
+     16,
+     21.6,
+     "Mais le fil est déjà plein : pousse d'un côté, ça sort {y:aussitôt} de l'autre. Voilà pourquoi la lumière s'allume instantanément."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 115.6,
+   "start": 121.506,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "03",
-   "col": "#ffd23f"
+   "title": "La tension",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre trois. La tension."
+    ]
+   ]
   },
   {
-   "start": 119.39999999999999,
-   "dur": 21,
+   "start": 125.306,
+   "dur": 21.424,
+   "vdur": 21,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.6,
+     5.6
+    ],
+    [
+     5.8,
+     5.8
+    ],
+    [
+     11.2,
+     11.623999999999999
+    ],
+    [
+     11.4,
+     11.824
+    ],
+    [
+     20.6,
+     21.024
+    ],
+    [
+     21,
+     21.424
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.6,
+     "Pour que les électrons bougent, il faut quelque chose qui les {y:pousse}."
+    ],
+    [
+     5.8,
+     11.2,
+     "L'eau coule du haut vers le bas. Plus la {y:différence de hauteur} est grande, plus elle pousse fort."
+    ],
+    [
+     11.4,
+     20.6,
+     "En électricité, cette poussée s'appelle la {y:tension}. On la mesure en {y:volts (V)}."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 140.39999999999998,
-   "dur": 22,
+   "start": 146.73,
+   "dur": 26.25,
+   "vdur": 22,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     7.351
+    ],
+    [
+     6.2,
+     7.551
+    ],
+    [
+     12.2,
+     16.45
+    ],
+    [
+     12.4,
+     16.65
+    ],
+    [
+     21.6,
+     25.85
+    ],
+    [
+     22,
+     26.25
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Une {y:pile}, c'est une pompe : elle fait sortir les électrons par sa borne {c:−} et les récupère par sa borne {r:+}."
+    ],
+    [
+     6.2,
+     12.2,
+     "Une pile : 1,5 V. Ta prise : {y:230 V}. Les grandes lignes électriques : jusqu'à {r:400 000 V} !"
+    ],
+    [
+     12.4,
+     21.6,
+     "Plus la tension est élevée, plus la poussée est forte… et plus c'est {r:dangereux}."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 162.39999999999998,
+   "start": 172.98,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "04",
-   "col": "#ff4d6d"
+   "title": "La résistance",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre quatre. La résistance."
+    ]
+   ]
   },
   {
-   "start": 166.2,
-   "dur": 22,
+   "start": 176.78,
+   "dur": 22.971999999999998,
+   "vdur": 22,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.6,
+     5.6
+    ],
+    [
+     5.8,
+     5.8
+    ],
+    [
+     11.2,
+     11.425999999999998
+    ],
+    [
+     11.4,
+     11.626
+    ],
+    [
+     16.6,
+     16.826
+    ],
+    [
+     16.8,
+     17.026
+    ],
+    [
+     21.6,
+     22.572
+    ],
+    [
+     22,
+     22.971999999999998
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.6,
+     "Tous les matériaux ne laissent pas passer les électrons aussi facilement."
+    ],
+    [
+     5.8,
+     11.2,
+     "La {r:résistance}, c'est ce qui {r:freine} le courant. Les électrons se cognent aux atomes…"
+    ],
+    [
+     11.4,
+     16.6,
+     "… et chaque choc produit de la {o:chaleur}. C'est ce qui fait rougir ton grille-pain !"
+    ],
+    [
+     16.8,
+     21.6,
+     "Encore plus chaud, et ça se met à briller : c'est le principe des anciennes {y:ampoules à filament}."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 188.2,
-   "dur": 21,
+   "start": 199.752,
+   "dur": 22.159,
+   "vdur": 21,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.6,
+     5.6
+    ],
+    [
+     5.8,
+     5.8
+    ],
+    [
+     11.2,
+     11.2
+    ],
+    [
+     11.4,
+     11.4
+    ],
+    [
+     16.2,
+     16.2
+    ],
+    [
+     16.4,
+     16.4
+    ],
+    [
+     20.6,
+     21.759
+    ],
+    [
+     21,
+     22.159
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.6,
+     "La résistance se mesure en {r:ohms (Ω)}. Et voici la relation qui relie tout :"
+    ],
+    [
+     5.8,
+     11.2,
+     "Plus on {y:pousse} (la tension), plus le {c:courant} est fort."
+    ],
+    [
+     11.4,
+     16.2,
+     "Plus ça {r:freine} (la résistance), plus le courant est faible."
+    ],
+    [
+     16.4,
+     20.6,
+     "C'est la {w:loi d'Ohm} : {y:U} = {r:R} × {c:I}. Le cœur de toute l'électricité."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 209.2,
+   "start": 221.911,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "05",
-   "col": "#3dffa0"
+   "title": "Le circuit",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre cinq. Le circuit."
+    ]
+   ]
   },
   {
-   "start": 213,
-   "dur": 30,
+   "start": 225.711,
+   "dur": 31.961,
+   "vdur": 30,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6.2,
+     6.2
+    ],
+    [
+     12.2,
+     12.742999999999999
+    ],
+    [
+     12.4,
+     12.943
+    ],
+    [
+     18.6,
+     19.143
+    ],
+    [
+     18.8,
+     19.343
+    ],
+    [
+     24.6,
+     25.526
+    ],
+    [
+     24.8,
+     25.726
+    ],
+    [
+     29.6,
+     31.561
+    ],
+    [
+     30,
+     31.961
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "L'électricité a besoin d'un {g:chemin fermé} : une boucle. C'est ce qu'on appelle un {g:circuit}."
+    ],
+    [
+     6.2,
+     12.2,
+     "Les électrons sortent de la pile, traversent l'ampoule… et reviennent à la pile. En boucle."
+    ],
+    [
+     12.4,
+     18.6,
+     "Un {y:interrupteur}, c'est juste un pont : ouvert, la boucle est coupée et {r:tout s'arrête}."
+    ],
+    [
+     18.8,
+     24.6,
+     "Fermé, le chemin est rétabli : {g:ça repart}. Chaque interrupteur chez toi fait exactement ça."
+    ],
+    [
+     24.8,
+     29.6,
+     "Attention : l'ampoule ne « mange » pas les électrons. Elle utilise l'{y:énergie} qu'ils transportent."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 243,
+   "start": 257.672,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "06",
-   "col": "#ff9a3c"
+   "title": "La puissance",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre six. La puissance."
+    ]
+   ]
   },
   {
-   "start": 246.8,
-   "dur": 21,
+   "start": 261.47200000000004,
+   "dur": 25.484,
+   "vdur": 21,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.6,
+     6.444
+    ],
+    [
+     5.8,
+     6.644
+    ],
+    [
+     11.2,
+     15.684
+    ],
+    [
+     11.4,
+     15.884
+    ],
+    [
+     20.6,
+     25.084000000000003
+    ],
+    [
+     21,
+     25.484
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.6,
+     "La {o:puissance}, c'est l'énergie utilisée {o:à chaque seconde}. On la mesure en {o:watts (W)}."
+    ],
+    [
+     5.8,
+     11.2,
+     "Elle se calcule simplement : {y:tension} × {c:courant}. Une bouilloire : 230 V × 10 A ≈ {o:2 300 W}."
+    ],
+    [
+     11.4,
+     20.6,
+     "Une ampoule LED ? Moins de 10 W. Un four ? Plus de 2 000 W. Ce qui {r:chauffe} est toujours le plus gourmand."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 267.8,
-   "dur": 21,
+   "start": 286.956,
+   "dur": 21.543,
+   "vdur": 21,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6.2,
+     6.2
+    ],
+    [
+     12.2,
+     12.742999999999999
+    ],
+    [
+     12.4,
+     12.943
+    ],
+    [
+     20.6,
+     21.143
+    ],
+    [
+     21,
+     21.543
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Sur ta facture, on ne compte pas en watts, mais en {o:kilowattheures (kWh)}."
+    ],
+    [
+     6.2,
+     12.2,
+     "1 kWh, c'est une puissance de 1 000 W pendant une heure. Ça coûte environ {g:25 centimes}."
+    ],
+    [
+     12.4,
+     20.6,
+     "Avec 1 kWh, tu peux faire : 30 minutes de four… 10 heures de télé… ou {y:100 heures} d'ampoule LED !"
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 288.8,
+   "start": 308.499,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "07",
-   "col": "#a78bff"
+   "title": "Continu & alternatif",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre sept. Continu & alternatif."
+    ]
+   ]
   },
   {
-   "start": 292.6,
-   "dur": 32,
+   "start": 312.29900000000004,
+   "dur": 33.72599999999999,
+   "vdur": 32,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6.2,
+     6.2
+    ],
+    [
+     12.2,
+     12.2
+    ],
+    [
+     12.4,
+     12.4
+    ],
+    [
+     18.6,
+     19.012999999999998
+    ],
+    [
+     18.8,
+     19.212999999999997
+    ],
+    [
+     24.6,
+     26.325999999999997
+    ],
+    [
+     24.8,
+     26.525999999999996
+    ],
+    [
+     31.6,
+     33.32599999999999
+    ],
+    [
+     32,
+     33.72599999999999
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Il existe deux façons de faire circuler le courant."
+    ],
+    [
+     6.2,
+     12.2,
+     "Le {c:courant continu} : toujours dans le même sens. C'est celui des {c:piles et des batteries}."
+    ],
+    [
+     12.4,
+     18.6,
+     "Le {y:courant alternatif} : les électrons font des {y:allers-retours}, sans arrêt. C'est celui de ta prise."
+    ],
+    [
+     18.8,
+     24.6,
+     "En France, il change de sens 100 fois par seconde : {y:50 allers-retours} par seconde, soit {y:50 hertz (Hz)}."
+    ],
+    [
+     24.8,
+     31.6,
+     "Pourquoi l'alternatif ? Parce qu'il est {g:facile à produire} et {g:facile à transformer}. Tu vas voir."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 324.6,
+   "start": 346.02500000000003,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "08",
-   "col": "#ffd23f"
+   "title": "Le réseau",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre huit. Le réseau."
+    ]
+   ]
   },
   {
-   "start": 328.40000000000003,
-   "dur": 28,
+   "start": 349.82500000000005,
+   "dur": 32.643,
+   "vdur": 28,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6.2,
+     6.2
+    ],
+    [
+     12.2,
+     13.277999999999999
+    ],
+    [
+     12.4,
+     13.478
+    ],
+    [
+     18.2,
+     19.73
+    ],
+    [
+     18.4,
+     19.93
+    ],
+    [
+     23.6,
+     25.963
+    ],
+    [
+     23.8,
+     26.163
+    ],
+    [
+     27.6,
+     32.243
+    ],
+    [
+     28,
+     32.643
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Comment fabrique-t-on l'électricité ? Avec un {r:aimant} et une {o:bobine} de fil de cuivre."
+    ],
+    [
+     6.2,
+     12.2,
+     "Quand l'aimant tourne, il {y:pousse puis tire} les électrons du fil, dans un sens puis dans l'autre : du courant alternatif !"
+    ],
+    [
+     12.4,
+     18.2,
+     "C'est l'{o:alternateur}. Presque toutes les centrales en ont un. Ce qui change, c'est ce qui le fait tourner :"
+    ],
+    [
+     18.4,
+     23.6,
+     "la {w:vapeur} (centrales nucléaires, au gaz…), l'{b:eau} des barrages, ou le {g:vent} des éoliennes."
+    ],
+    [
+     23.8,
+     27.6,
+     "Seule exception : le {y:panneau solaire}, où la lumière met directement les électrons en mouvement."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 356.40000000000003,
-   "dur": 40,
+   "start": 382.4680000000001,
+   "dur": 49.32899999999999,
+   "vdur": 40,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.6,
+     5.6
+    ],
+    [
+     5.8,
+     5.8
+    ],
+    [
+     11.6,
+     11.6
+    ],
+    [
+     11.8,
+     11.8
+    ],
+    [
+     18.6,
+     20.352
+    ],
+    [
+     18.8,
+     20.552
+    ],
+    [
+     24.6,
+     28.222
+    ],
+    [
+     24.8,
+     28.422
+    ],
+    [
+     30.6,
+     35.338
+    ],
+    [
+     30.8,
+     35.538
+    ],
+    [
+     35.6,
+     41.756
+    ],
+    [
+     35.8,
+     41.955999999999996
+    ],
+    [
+     39.6,
+     48.928999999999995
+    ],
+    [
+     40,
+     49.32899999999999
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.6,
+     "Maintenant, suivons l'électricité, de la {o:centrale} jusqu'à ta prise."
+    ],
+    [
+     5.8,
+     11.6,
+     "À la sortie, un {y:transformateur} fait grimper la tension jusqu'à {r:400 000 volts}."
+    ],
+    [
+     11.8,
+     18.6,
+     "Pourquoi si haut ? Pour la même puissance, plus la tension est haute, plus le courant est faible… et {g:moins on perd d'énergie} en chaleur dans les câbles."
+    ],
+    [
+     18.8,
+     24.6,
+     "Les lignes très haute tension traversent le pays. Puis d'autres transformateurs font {y:redescendre} la tension, étape par étape."
+    ],
+    [
+     24.8,
+     30.6,
+     "20 000 V dans les lignes du quartier… puis {g:230 V} après le dernier transformateur, celui de ta rue."
+    ],
+    [
+     30.8,
+     35.6,
+     "Et le transformateur ne fonctionne {y:qu'en alternatif}. Voilà pourquoi tout le réseau l'utilise !"
+    ],
+    [
+     35.8,
+     39.6,
+     "À chaque seconde, le réseau produit exactement ce que le pays consomme. Un équilibre permanent."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 396.40000000000003,
+   "start": 431.7970000000001,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "09",
-   "col": "#3dffa0"
+   "title": "Ta maison",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre neuf. Ta maison."
+    ]
+   ]
   },
   {
-   "start": 400.20000000000005,
-   "dur": 24,
+   "start": 435.5970000000001,
+   "dur": 24.931,
+   "vdur": 24,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     6.05
+    ],
+    [
+     6.2,
+     6.25
+    ],
+    [
+     12.2,
+     13.072
+    ],
+    [
+     12.4,
+     13.272
+    ],
+    [
+     18.2,
+     19.131
+    ],
+    [
+     18.4,
+     19.331
+    ],
+    [
+     23.6,
+     24.531000000000002
+    ],
+    [
+     24,
+     24.931
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Le câble arrive chez toi et passe d'abord par le {c:compteur} : il mesure tout ce que tu consommes."
+    ],
+    [
+     6.2,
+     12.2,
+     "Ensuite, le {y:tableau électrique} : le centre de tri. Il répartit le courant en plusieurs {y:circuits}."
+    ],
+    [
+     12.4,
+     18.2,
+     "Un circuit pour les lumières, un pour les prises, un pour le four, un pour le chauffe-eau…"
+    ],
+    [
+     18.4,
+     23.6,
+     "Et chaque circuit est protégé par son propre {g:disjoncteur}."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 424.20000000000005,
-   "dur": 26,
+   "start": 460.5280000000001,
+   "dur": 28.290999999999993,
+   "vdur": 26,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     6.944
+    ],
+    [
+     6.2,
+     7.144
+    ],
+    [
+     11.6,
+     13.187999999999999
+    ],
+    [
+     11.8,
+     13.388
+    ],
+    [
+     18.2,
+     19.787999999999997
+    ],
+    [
+     18.4,
+     19.987999999999996
+    ],
+    [
+     25.6,
+     27.890999999999995
+    ],
+    [
+     26,
+     28.290999999999993
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Si trop de courant passe — trop d'appareils branchés, ou un {r:court-circuit} — les fils chauffent dangereusement."
+    ],
+    [
+     6.2,
+     11.6,
+     "Le {g:disjoncteur} le détecte et {g:coupe tout seul}, en une fraction de seconde. Plus de danger."
+    ],
+    [
+     11.8,
+     18.2,
+     "L'{c:interrupteur différentiel}, lui, vérifie que tout le courant qui part revient bien."
+    ],
+    [
+     18.4,
+     25.6,
+     "S'il manque ne serait-ce que {y:30 milliampères} — par exemple parce que le courant passe à travers une personne — il coupe {g:immédiatement}."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 450.20000000000005,
-   "dur": 22,
+   "start": 488.8190000000001,
+   "dur": 23.767,
+   "vdur": 22,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6.2,
+     6.2
+    ],
+    [
+     11.6,
+     11.6
+    ],
+    [
+     11.8,
+     11.8
+    ],
+    [
+     16.6,
+     16.6
+    ],
+    [
+     16.8,
+     16.8
+    ],
+    [
+     21.6,
+     23.367
+    ],
+    [
+     22,
+     23.767
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Et la prise ? Derrière, il y a {w:trois fils}, chacun avec son rôle."
+    ],
+    [
+     6.2,
+     11.6,
+     "La {r:phase} : c'est elle qui apporte la tension. Le fil « sous pression »."
+    ],
+    [
+     11.8,
+     16.6,
+     "Le {b:neutre} : le chemin du retour, pour fermer la boucle."
+    ],
+    [
+     16.8,
+     21.6,
+     "La {g:terre} : la sécurité. En cas de fuite, elle envoie le courant dans le sol… au lieu de passer par toi."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 472.20000000000005,
+   "start": 512.5860000000001,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "10",
-   "col": "#a78bff"
+   "title": "Tes appareils",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre dix. Tes appareils."
+    ]
+   ]
   },
   {
-   "start": 476.00000000000006,
-   "dur": 24,
+   "start": 516.3860000000001,
+   "dur": 32.695,
+   "vdur": 24,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     5.6,
+     6.2
+    ],
+    [
+     5.8,
+     6.4
+    ],
+    [
+     10.1,
+     12.573
+    ],
+    [
+     10.3,
+     12.773000000000001
+    ],
+    [
+     14.6,
+     18.679000000000002
+    ],
+    [
+     14.8,
+     18.879000000000005
+    ],
+    [
+     19.1,
+     24.657000000000004
+    ],
+    [
+     19.3,
+     24.857000000000003
+    ],
+    [
+     23.6,
+     32.295
+    ],
+    [
+     24,
+     32.695
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     5.6,
+     "Dans tes appareils, l'électricité se transforme. Toujours en l'une de ces quatre choses :"
+    ],
+    [
+     5.8,
+     10.1,
+     "De la {o:chaleur} : radiateur, four, grille-pain, sèche-cheveux… grâce à la résistance."
+    ],
+    [
+     10.3,
+     14.6,
+     "De la {y:lumière} : une LED transforme le courant directement en lumière, presque sans chauffer."
+    ],
+    [
+     14.8,
+     19.1,
+     "Du {c:mouvement} : un moteur utilise des aimants et des bobines… comme l'alternateur, mais à l'envers !"
+    ],
+    [
+     19.3,
+     23.6,
+     "Et de l'{v:information} : ton téléphone contient des milliards de minuscules {v:interrupteurs}, qui calculent avec des 0 et des 1."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 500.00000000000006,
-   "dur": 16,
+   "start": 549.0810000000001,
+   "dur": 15.999999999999998,
+   "vdur": 16,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     7.2,
+     7.2
+    ],
+    [
+     15.6,
+     15.599999999999998
+    ],
+    [
+     16,
+     15.999999999999998
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     7,
+     "Mais ton téléphone, lui, fonctionne en {c:courant continu}, avec une toute petite tension."
+    ],
+    [
+     7.2,
+     15.6,
+     "Son {y:chargeur} transforme le 230 V alternatif de la prise en environ {c:5 V continu}. Un mini-poste électrique dans ta main !"
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 516,
+   "start": 565.0810000000001,
    "dur": 3.8,
+   "vdur": 3.8,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3.8,
+     3.8
+    ]
+   ],
    "card": true,
    "num": "11",
-   "col": "#ff4d6d"
+   "title": "Sécurité",
+   "caps": [],
+   "vo": [
+    [
+     0.65,
+     "Chapitre onze. Sécurité."
+    ]
+   ]
   },
   {
-   "start": 519.8,
-   "dur": 24,
+   "start": 568.8810000000001,
+   "dur": 25.743,
+   "vdur": 24,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ],
+    [
+     6,
+     7.037
+    ],
+    [
+     6.2,
+     7.237
+    ],
+    [
+     12.2,
+     13.236999999999998
+    ],
+    [
+     12.4,
+     13.437
+    ],
+    [
+     17.6,
+     19.343
+    ],
+    [
+     17.8,
+     19.543
+    ],
+    [
+     23.6,
+     25.343
+    ],
+    [
+     24,
+     25.743
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.4,
+     6,
+     "Dernière chose, la plus importante : ton {r:corps conduit l'électricité}, surtout s'il est mouillé."
+    ],
+    [
+     6.2,
+     12.2,
+     "Quelques dizaines de milliampères qui traversent le cœur peuvent suffire à le {r:dérégler}."
+    ],
+    [
+     12.4,
+     17.6,
+     "Alors : on {g:coupe le disjoncteur} avant de toucher un fil, et on garde l'{b:eau} loin des prises."
+    ],
+    [
+     17.8,
+     23.6,
+     "Et on ne s'approche {r:jamais} des lignes ou des postes haute tension, même tombés au sol."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 543.8,
-   "dur": 32,
+   "start": 594.6240000000001,
+   "dur": 32.797,
+   "vdur": 32,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.6,
+     0.6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5.2,
+     5.2
+    ],
+    [
+     10.1,
+     10.1
+    ],
+    [
+     10.3,
+     10.3
+    ],
+    [
+     14.6,
+     14.6
+    ],
+    [
+     14.8,
+     14.8
+    ],
+    [
+     19.1,
+     19.451999999999998
+    ],
+    [
+     19.3,
+     19.651999999999997
+    ],
+    [
+     23.6,
+     24.397
+    ],
+    [
+     23.8,
+     24.596999999999998
+    ],
+    [
+     31.6,
+     32.397
+    ],
+    [
+     32,
+     32.797
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.6,
+     5,
+     "Récapitulons."
+    ],
+    [
+     5.2,
+     10.1,
+     "La {y:tension}, en volts : la {y:poussée} qui met les électrons en mouvement."
+    ],
+    [
+     10.3,
+     14.6,
+     "Le {c:courant}, en ampères : le {c:débit} d'électrons qui circulent."
+    ],
+    [
+     14.8,
+     19.1,
+     "La {r:résistance}, en ohms : ce qui {r:freine}… et qui chauffe."
+    ],
+    [
+     19.3,
+     23.6,
+     "La {o:puissance}, en watts : l'{o:énergie} utilisée à chaque seconde."
+    ],
+    [
+     23.8,
+     31.6,
+     "Et le voyage : {o:centrale} → {r:lignes haute tension} → {y:transformateurs} → {g:tableau} → {c:prise} → ton appareil."
+    ]
+   ],
+   "vo": []
   },
   {
-   "start": 575.8,
+   "start": 627.4210000000002,
    "dur": 16,
+   "vdur": 16,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.6,
+     0.6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6.4,
+     6.4
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     16,
+     16
+    ]
+   ],
    "card": false,
    "num": null,
-   "col": null
+   "title": null,
+   "caps": [
+    [
+     0.6,
+     6,
+     "Maintenant, quand tu appuies sur un interrupteur…"
+    ],
+    [
+     6.4,
+     11,
+     "… tu sais exactement ce qui se passe."
+    ]
+   ],
+   "vo": []
   }
  ],
  "chapters": [
   {
    "num": "01",
    "title": "L'atome",
-   "start": 31
+   "start": 31.29
   },
   {
    "num": "02",
    "title": "Le courant",
-   "start": 68.8
+   "start": 71.728
   },
   {
    "num": "03",
    "title": "La tension",
-   "start": 115.6
+   "start": 121.506
   },
   {
    "num": "04",
    "title": "La résistance",
-   "start": 162.39999999999998
+   "start": 172.98
   },
   {
    "num": "05",
    "title": "Le circuit",
-   "start": 209.2
+   "start": 221.911
   },
   {
    "num": "06",
    "title": "La puissance",
-   "start": 243
+   "start": 257.672
   },
   {
    "num": "07",
    "title": "Continu & alternatif",
-   "start": 288.8
+   "start": 308.499
   },
   {
    "num": "08",
    "title": "Le réseau",
-   "start": 324.6
+   "start": 346.02500000000003
   },
   {
    "num": "09",
    "title": "Ta maison",
-   "start": 396.40000000000003
+   "start": 431.7970000000001
   },
   {
    "num": "10",
    "title": "Tes appareils",
-   "start": 472.20000000000005
+   "start": 512.5860000000001
   },
   {
    "num": "11",
    "title": "Sécurité",
-   "start": 516
+   "start": 565.0810000000001
   }
  ]
 }

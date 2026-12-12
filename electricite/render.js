@@ -65,7 +65,7 @@ async function openPage(browser) {
     const a = w * per, b = Math.min(N, a + per);
     const out = path.join(tmp, `part${w}.mp4`);
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-g', String(FPS * 2), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-g', String(FPS * 2), out], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = a; f < b; f++) {
       await page.evaluate(t => window.render(t), f / FPS);
       const buf = await page.screenshot({ type: 'jpeg', quality: 94 });

@@ -7,6 +7,7 @@ const INTRO_BOLTS = [0, 1, 2].map(i => bolt(W / 2 + 60, -60, W / 2 - 20, 420, 30
 const TITLE = "L'ÉLECTRICITÉ";
 scene({
   dur: 14, noFadeIn: true, tint: '#0d1a3d',
+  vo: [[2.5, "L'électricité. La masterclass."]],
   caps: [[7.6, 13.6, "Elle est {y:partout} autour de toi… mais c'est quoi, au juste ?"]],
   draw(t) {
     // étincelle qui s'allume
