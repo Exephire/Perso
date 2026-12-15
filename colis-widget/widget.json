@@ -1,36 +1,40 @@
 {
- "skill": "55f45c6a.5b248efe",
+ "skill": "55f45c6a.b3a2748f",
  "harness": "1.1",
  "name": "Mes colis",
- "prompt": "Un widget connecté à Gmail qui suit mes livraisons de commandes en ligne (Amazon, Vinted, etc.) : une liste de haut en bas, chaque colis avec un petit trajet en pointillés et un petit personnage en pixel art 2D, comme un PNJ, qui avance du point de départ jusqu'à chez moi, avec le nombre de jours avant l'arrivée.",
+ "prompt": "Un widget qui suit mes livraisons de commandes en ligne (Amazon, IKEA, Vinted, etc.) en lisant à la fois Gmail et Outlook, réunis dans un seul widget, mis à jour 2 fois par jour : une liste de haut en bas, chaque colis avec un petit trajet en pointillés et un petit personnage en pixel art 2D, comme un PNJ, qui avance du point de départ jusqu'à chez moi, avec le nombre de jours avant l'arrivée. Un mail qui demande mon avis ou confirme la réception veut dire que le colis est reçu.",
  "look": {
   "level": 4,
   "style": "Route des colis",
   "idea": "Which parcel comes next, and in how many days",
   "hero": "Days left for each parcel, shown by the courier on its path",
   "archetype": "color-coded list",
-  "palette": "white card, grass green lanes, red walked path, dark ink; deep night in dark",
+  "palette": "white card, red walked path, dark ink; deep night in dark",
   "type": "rounded, days bold"
  },
  "hosts": [
-  "mail.google.com"
+  "mail.google.com",
+  "outlook.live.com",
+  "outlook.office.com"
  ],
  "location": false,
  "settings": [],
- "connector": {
-  "name": "Gmail",
-  "tools": [
-   "search_threads"
-  ],
-  "reads": [
-   "search_threads"
-  ]
- },
+ "connector": null,
+ "feed": true,
  "updates": [
   {
-   "kind": "poll",
-   "origin": "inferred",
-   "minutes": 60
+   "kind": "routine",
+   "origin": "asked",
+   "words": "2 fois par jour",
+   "cron": "CRON_TZ=Europe/Paris 32 7,17 * * *",
+   "when": "deux fois par jour, vers 8 h et 18 h",
+   "reads": [
+    "Gmail",
+    "Microsoft 365"
+   ],
+   "most": {
+    "parcels": 12
+   }
   },
   {
    "kind": "clock",

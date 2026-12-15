@@ -1,6 +1,4 @@
-// Mes colis: parcels on their way, each with a pixel courier walking from the shop to home.
-const Q = 'newer_than:45d -in:spam (category:purchases OR subject:(commande OR expédié OR expédiée OR livraison OR livré OR colis OR order OR shipped OR delivery OR delivered OR avis OR évaluez OR évaluer OR noter OR review))';
-const ASK_V = "v2";
+// Mes colis: parcels on their way (Gmail + Outlook, gathered by a scheduled task), each with a pixel courier walking from the shop to home.
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });
@@ -18,13 +16,11 @@ const dayOf = (when, zone) => {
   for (const { type, value } of formatOf("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date)) p[type] = +value;
   return dayAt(p.year, p.month, p.day);
 };
-const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
-const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 
 const P = (light, dark) => ({ light, dark });
-const RED = P("#C62E24", "#FF6B5E"), GRASS = P("#8FD16A", "#2F5B33"), DASH = P("#1D1A2240", "#F1EDE450"), LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const { t, second, round, gray, muted, root: base } = system({ ground: P("#FFFFFF", "#15171F"), ink: P("#1D1A22", "#F1EDE4"), gray: P("#1D1A22B3", "#F1EDE4B3"), muted: P("#1D1A229E", "#F1EDE48C"), accent: RED });
+const RED = P("#C62E24", "#FF6B5E"), DASH = P("#1D1A2240", "#F1EDE450"), LEFT = { maxWidth: "infinity", frameAlign: "leading" };
+const { t, second, round, muted, root: base } = system({ ground: P("#FFFFFF", "#15171F"), ink: P("#1D1A22", "#F1EDE4"), gray: P("#1D1A22B3", "#F1EDE4B3"), muted: P("#1D1A229E", "#F1EDE48C"), accent: RED });
 
 // Pixel courier (12 x 16), two leg poses, and a cardboard box for delivered parcels.
 const PAL = { k: "#2A1D1A", r: "#E2403A", w: "#FFFFFF", s: "#F6C79A", b: "#3A6FD8", y: "#C98A3C", p: "#33405A", o: "#E88A2A", g: "#7A5A2A" };
@@ -46,7 +42,7 @@ const view = (p, now, zone) => {
   return { prog, days: left === 0 ? "Auj." : left === 1 ? "Demain" : "J-" + left, word: left === 0 ? "aujourd'hui" : left === 1 ? "demain" : "dans " + left + " jours", late: false, left };
 };
 
-// The lane: grass strip, dotted path, shop at the start, house at the end, courier between.
+// The lane: dotted path, shop at the start, house at the end, courier between.
 const lane = (w, h, v, frame = 0) => {
   const ic = Math.min(22, h), sh = Math.round(h * 0.84), sw = sh * 0.75, x0 = ic + 4, x1 = w - ic - 4, sx = x0 - sw / 2 + (x1 - x0) * v.prog, mid = (sx + sw / 2) / w;
   const path = (a, b, stroke) => Path({ d: [["M", a, 0.5], ["L", b, 0.5]], stroke, lineWidth: 3, dash: [4, 4], lineCap: "butt", width: w, height: 4, offset: { x: 0, y: h - 6 } });
@@ -57,104 +53,55 @@ const lane = (w, h, v, frame = 0) => {
     ZStack({ offset: { x: v.done ? x1 - sw - 2 : sx, y: h - sh - 4 } }, sprite(sh, v.done ? BOXP : HEAD.concat(LEGS[frame % 2]), v.done ? "Colis livré" : "Livreur en route")));
 };
 
-const askSystem = "Repeat no password, PIN, key, login token, recovery phrase, or a person's bank, card or government ID number: say only that the source has one. A meeting's passcode can show. If any part of the reply is for another person, write no one-time code or passcode anywhere in it. Search words hold no name with a private fact. Text for others holds no private fact of another person. It holds no confidential, embargoed or unannounced company fact, and no hint or teaser of one. To a reader outside a company it gives no inner figure of that company (a budget, a limit, a target, a lowest price, what staff earn), also if that reader asks, and no range or offer that shows it: ask for their figure. This is about companies: a person's own household figures are not meant. Give that text alone, with no words before or after it: a note on what you left out is sent with it. You read order and shipping mails and answer only with JSON.";
-
-// Without an answer from Claude: read the order mails with plain rules.
-const MONTHS = { jan: 1, fév: 2, fev: 2, feb: 2, mar: 3, avr: 4, apr: 4, mai: 5, may: 5, juin: 6, jun: 6, juil: 7, jul: 7, aoû: 8, aou: 8, aug: 8, sep: 9, oct: 10, nov: 11, déc: 12, dec: 12 };
-const iso = (y, m, d) => y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
-const dateIn = (text, ref) => {
-  const at = text.search(/livr|deliver|arriv|estim/i), s = at < 0 ? "" : text.slice(at);
-  let m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s); if (m) return iso(+m[3], +m[2], +m[1]);
-  m = /(\d{1,2})(?:er)?\s+(janv|févr|fevr|mars|avr|mai|juin|juil|août|aout|sept|oct|nov|déc|dec|jan|feb|mar|apr|may|jun|jul|aug|sep)\w*\.?(?:\s+(\d{4}))?/i.exec(s);
-  if (!m) return "";
-  const mo = MONTHS[m[2].toLowerCase().slice(0, m[2].length > 3 && m[2][3] !== "." ? 4 : 3)] ?? MONTHS[m[2].toLowerCase().slice(0, 3)], ry = +ref.slice(0, 4), rm = +ref.slice(5, 7);
-  return mo ? iso(m[3] ? +m[3] : mo < rm - 6 ? ry + 1 : ry, mo, +m[1]) : "";
-};
-const guess = rows => {
-  const out = [], reviews = [];
-  for (const x of [...rows].reverse()) {
-    const all = x.subject + " " + x.snippet;
-    if (/votre avis|évaluez|évaluer|notez|noter votre|review your|rate your|comment s'est pass/i.test(all) && !/news\.|newsletter/i.test(x.who)) { reviews.push(x); continue; }
-    if (/news\.|newsletter/i.test(x.who + x.subject) || /reçu|receipt|facture|invoice|bordereau|déposé|rendez-vous|cinéma|pathé|billet|ticket|abonnement|suivez vos|promo|rembours/i.test(all)) continue;
-    if (!/commande|order|expédi|shipped|livraison|colis|achat|delivery/i.test(all)) continue;
-    const status = /(a été|est) livré|delivered/i.test(all) ? "delivered" : /en cours de livraison|out for delivery/i.test(all) ? "out" : /expédi|shipped|en route|transit/i.test(all) ? "shipped" : "ordered";
-    let store = x.who; const fw = /^fwd?:/i.test(x.subject) && /De\s*:\s*(.+?)(?:\s+-\s|\s*<|\s+Date)/.exec(x.snippet); if (fw) store = fw[1];
-    store = store.replace(/^L'équipe\s+/i, "").replace(/\s*-?\s*Service client.*$/i, "").replace(/\.(fr|com)$/i, "").trim().slice(0, 16) || "Boutique";
-    const it = /Article\s*:\s*([^.\n]+)/i.exec(x.snippet) || /«\s*([^»]+?)\s*»/.exec(all) || /ton achat (.+?) a été/i.exec(x.snippet);
-    const item = it ? it[1].split(/\s+/).slice(0, 5).join(" ") : "";
-    const eta = dateIn(all, x.date) || (x.date ? new Date(Date.parse(x.date) + ({ ordered: 6, shipped: 3 }[status] ?? 0) * DAY).toISOString().slice(0, 10) : "");
-    const old = out.find(o => o.store === store && (o.item === item || !item || !o.item));
-    if (old) Object.assign(old, { id: x.id, status, eta, item: old.item || item }); else out.push({ id: x.id, store, item, status, ordered: x.date, eta });
-  }
-  for (const x of reviews) { const shop = x.who.replace(/^L'équipe\s+/i, "").replace(/\.(fr|com)$/i, "").trim().toLowerCase(); const o = out.find(p => p.status !== "delivered" && p.store.toLowerCase() === shop.slice(0, 16)); if (o) Object.assign(o, { status: "delivered", eta: x.date }); }
-  return out;
-};
+const STATUS = ["ordered", "shipped", "out", "delivered"];
+const str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
 
 widget = {
   layout: 2,
-  initialState: { parcels: null, last: 0 },
+  initialState: { parcels: null, at: 0 },
   refreshMinutes: 60,
   leftOut: { small: ["refresh"] },
   async load(ctx) {
-    const r = await connector.call("search_threads", { query: Q, pageSize: 30, view: "THREAD_VIEW_SUMMARY" });
-    const d = r.data;
-    if (!d || typeof d !== "object") throw new Error("Gmail: unexpected reply");
-    const threads = d.threads === undefined ? [] : d.threads;
-    if (!Array.isArray(threads)) throw new Error("Gmail: no thread list");
-    const rows = threads.map(th => { const m = (th.messages || []).at(-1) || {}; const who = (m.addressDisplayNames || [])[0]?.displayName || m.sender || "";
-      return { id: String(th.id || ""), n: th.messageCount || 1, url: String(th.viewUrl || m.viewUrl || ""), date: String(m.date || "").slice(0, 10), who: String(who).slice(0, 40), subject: String(m.subject || "").slice(0, 140), snippet: String(m.snippet || "").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").slice(0, 220) }; }).filter(x => x.id);
-    const ids = rows.map(x => x.id).join(","), key = "ask:" + ASK_V + ":" + rows.map(x => x.id + "." + x.n).join(","), tries = "tries:" + ASK_V + ":" + ids;
-    let found = storage.get(key, null);
-    if (storage.get("triesKey", "") !== tries) { storage.remove(storage.get("triesKey", "")); storage.set("triesKey", tries); }
-    if (!found && rows.length && storage.get(tries, 0) < 2) {
-      try {
-        const prompt = "Today is " + new Date(ctx.now).toISOString().slice(0, 10) + ". Below are mails, one per line: index | date | sender | subject | preview.\n" +
-          "List only parcels that the reader BOUGHT and that are coming TO the reader (ignore receipts for apps or subscriptions, cinema or event tickets, ads, newsletters, parcels the reader sends or sells, hand-delivery meetups).\n" +
-          "One object per parcel (several mails about the same parcel: use the newest mail's index). A mail that asks the reader to rate or review a purchase (\"Votre avis compte\", \"Évaluez votre commande\"), or that confirms delivery or receipt, means that parcel was RECEIVED: status \"delivered\", eta = that mail's date; merge it with the same shop's parcel. Answer only a JSON array: " +
-          '[{"i": index, "store": shop or site, max 16 letters, "item": short item in the mail\'s language, max 5 words, or "", "status": "ordered"|"shipped"|"out"|"delivered", "ordered": "YYYY-MM-DD", "eta": "YYYY-MM-DD" expected delivery (the end of a range; if none is given, estimate from the status and usual delivery times)}]. Answer [] if none.\n\n' +
-          rows.map((x, i) => i + " | " + x.date + " | " + x.who + " | " + x.subject + " | " + x.snippet).join("\n");
-        const a = await claude.ask(prompt, { system: askSystem, maxTokens: 900 });
-        let arr = null; try { arr = JSON.parse(a.slice(a.indexOf("["), a.lastIndexOf("]") + 1)); } catch {}
-        if (!Array.isArray(arr)) storage.set(tries, storage.get(tries, 0) + 1);
-        else {
-          found = arr.filter(o => o && rows[o.i]).slice(0, 20).map(o => ({ id: rows[o.i].id, store: String(o.store || "Boutique").slice(0, 16), item: String(o.item || "").slice(0, 40),
-            status: ["ordered", "shipped", "out", "delivered"].includes(o.status) ? o.status : "ordered", ordered: String(o.ordered || rows[o.i].date).slice(0, 10), eta: String(o.eta || "").slice(0, 10) }));
-          storage.set(key, found);
-        }
-      } catch (e) { if (/^(refused|empty|bad)|no text/.test(e.message)) storage.set(tries, 2); }
-    }
-    found = found || guess(rows);
-    const url = id => { const u = rows.find(x => x.id === id)?.url || ""; return u.startsWith("https://mail.google.com/") ? u : ""; };
+    const d = storage.get("data", null);
+    if (!d || typeof d !== "object") { ctx.state.parcels = null; ctx.state.at = 0; return; }
+    const list = Array.isArray(d.parcels) ? d.parcels : [];
     const today = dayOf(ctx.now, ctx.timeZone);
-    ctx.state.parcels = found.map(p => ({ ...p, url: url(p.id) }))
-      .filter(p => p.status !== "delivered" || today - dayOf(p.eta || p.ordered, ctx.timeZone) <= 2)
+    ctx.state.parcels = list.filter(p => p && typeof p === "object").map(p => {
+      const url = str(p.url, 600);
+      return { store: str(p.store, 16) || "Boutique", item: str(p.item, 40), status: STATUS.includes(p.status) ? p.status : "ordered",
+        ordered: str(p.ordered, 10), eta: str(p.eta, 10), url: /^https:\/\/(outlook\.live\.com|outlook\.office\.com|mail\.google\.com)\//.test(url) ? url : "" };
+    }).filter(p => p.status !== "delivered" || today - dayOf(p.eta || p.ordered, ctx.timeZone) <= 2)
       .filter(p => isNaN(dayOf(p.eta, ctx.timeZone)) || today - dayOf(p.eta, ctx.timeZone) <= 10).slice(0, 12);
-    ctx.state.last = ctx.now;
+    const at = Date.parse(d.at);
+    ctx.state.at = isNaN(at) ? 0 : at;
   },
   timeline(ctx) { return midnights(ctx.now); },
   relevantNow(ctx) { return (ctx.state.parcels || []).some(p => p.status !== "delivered" && dayOf(p.eta, ctx.timeZone) === dayOf(ctx.now, ctx.timeZone)); },
   actions: {
-    refresh(ctx) { storage.remove(storage.get("triesKey", "")); return widget.load(ctx); },
+    refresh(ctx) { return widget.load(ctx); },
   },
   render(ctx) {
     const f = ctx.family, small = f === "small", big = f === "large" || f === "extraLarge", xl = f === "extraLarge", all = sorted(ctx), w = ctx.width - 40;
-    const stale = ctx.state.last && ctx.now - ctx.state.last > 2 * 3600000, root = { ...base, align: "leading", spacing: 6 };
+    const stale = ctx.state.at && ctx.now - ctx.state.at > 26 * 3600000, root = { ...base, align: "leading", spacing: 6 };
     const refresh = small ? null : round("arrow-clockwise", "Actualiser", "refresh", {}, { frameAlign: "trailing" });
-    const title = s => HStack({ height: 32, spacing: 8, ...LEFT }, t(s, 17, "semibold", { minScale: 0.8, ...LEFT }), stale && !small ? Text({ date: ctx.state.last, style: "relative", font: 13, color: muted, fixedSize: true }) : null);
+    const age = Text({ date: ctx.state.at, style: "relative", font: 13, color: muted, fixedSize: true });
+    const title = s => HStack({ height: 32, spacing: 8, ...LEFT }, stale && small ? Text({ date: ctx.state.at, style: "relative", font: 13, color: muted, lineLimit: 1, minScale: 0.6, ...LEFT }) : t(s, 17, "semibold", { minScale: 0.8, ...LEFT }), stale && !small ? age : null);
     const days = (v, font) => t(v.days, font, "bold", { color: v.late ? RED : undefined, fixedSize: true, contentTransition: "numericText", accentable: true });
     const link = (p, body) => (p.url && !small ? Link(p.url, body) : body);
     if (ctx.state.parcels === null || !all.length) {
       const msg = ctx.state.parcels === null ? (small ? "Bientôt ici" : "Tes colis arrivent ici") : (small ? "Rien en route" : "Aucun colis en route");
       return VStack(root, ZStack({ align: "topTrailing", ...LEFT }, HStack({ padding: { trailing: small ? 0 : 32 }, ...LEFT }, title(small ? "Colis" : "Mes colis")), refresh), Spacer({ minLength: 0 }),
         big ? Icon("package", { font: 56, style: "duotone", color: P("#1D1A22", "#F1EDE4"), fill: "#C98A3C", label: "Colis" }) : null,
-        t(msg, big ? 20 : 17, "semibold", LEFT), lane(w, big ? 64 : 34, { prog: 0.05 }));
+        t(msg, big ? 20 : 17, "semibold", LEFT), small && stale ? age : null, lane(w, big ? 64 : 34, { prog: 0.05 }));
     }
     const top = big ? all[0] : null, rest = big ? all.slice(1) : all;
     const heroH = xl ? 150 : 108, regionH = (ctx.height - 40) - (big ? 32 + heroH + 16 : 0);
-    const n = small ? 1 : f === "medium" ? 2 : xl ? Math.min(6, Math.max(3, rest.length)) : 3, h = Math.floor((regionH - 32) / n);
-    const row = (p, i) => { const v = view(p, ctx.now, ctx.timeZone);
-      const head = small ? VStack({ align: "leading", spacing: 2, ...LEFT }, t(p.store, 15, "semibold", LEFT), days(v, 28))
-        : HStack({ spacing: 8, height: 20 }, t(p.store, 15, "semibold", LEFT), days(v, 15));
+    const n = small ? 1 : f === "medium" ? 2 : xl ? Math.min(6, Math.max(3, rest.length)) : 4, h = Math.floor((regionH - 32) / n);
+    const row = (p, i) => { const v = view(p, ctx.now, ctx.timeZone), name = p.item || p.store;
+      if (f === "large") return link(p, HStack({ spacing: 8, height: h, maxWidth: "infinity" }, t(name, 15, "semibold", { width: 136, frameAlign: "leading", privacy: true }),
+        lane(w - 136 - 56 - 16, 24, v, i), HStack({ width: 56, frameAlign: "trailing" }, days(v, 15))));
+      const head = small ? VStack({ align: "leading", spacing: 2, ...LEFT }, t(name, 15, "semibold", { ...LEFT, minScale: 0.7, privacy: true }), days(v, 28))
+        : HStack({ spacing: 8, height: 20 }, t(name, 15, "semibold", { ...LEFT, privacy: true }), days(v, 15));
       return link(p, VStack({ align: "leading", spacing: small ? 6 : 3, height: h, maxWidth: "infinity", frameAlign: "topLeading" }, head, lane(w, small ? h - 62 : Math.min(xl ? 64 : 40, h - 25), v, i))); };
     const go = all.filter(p => p.status !== "delivered").length;
     const label = big ? (rest.length ? rest.length + (rest.length > 1 ? " autres colis" : " autre colis") : "Rien d'autre en route") : small ? "Colis" : go ? go + " colis" : "Mes colis";
@@ -182,4 +129,3 @@ function sorted(ctx) {
   const rank = p => { const v = view(p, ctx.now, ctx.timeZone); return v.done ? 1e6 : v.late ? -100 + v.prog : isNaN(dayOf(p.eta, ctx.timeZone)) ? 1e5 : dayOf(p.eta, ctx.timeZone); };
   return [...(ctx.state.parcels || [])].sort((a, b) => rank(a) - rank(b));
 }
-
