@@ -1,0 +1,41 @@
+{
+ "skill": "55f45c6a.cee73dcc",
+ "harness": "1.1",
+ "name": "Mes colis",
+ "prompt": "Un widget connecté à Gmail qui suit mes livraisons de commandes en ligne (Amazon, Vinted, etc.) : une liste de haut en bas, chaque colis avec un petit trajet en pointillés et un petit personnage en pixel art 2D, comme un PNJ, qui avance du point de départ jusqu'à chez moi, avec le nombre de jours avant l'arrivée.",
+ "look": {
+  "level": 4,
+  "style": "Route des colis",
+  "idea": "Which parcel comes next, and in how many days",
+  "hero": "Days left for each parcel, shown by the courier on its path",
+  "archetype": "color-coded list",
+  "palette": "white card, grass green lanes, red walked path, dark ink; deep night in dark",
+  "type": "rounded, days bold"
+ },
+ "hosts": [
+  "mail.google.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Gmail",
+  "tools": [
+   "search_threads"
+  ],
+  "reads": [
+   "search_threads"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 60
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
