@@ -1,0 +1,8 @@
+# Sorties de test du widget (replies.json contient des extraits de mails privés)
+*.svg
+.rounds.json
+kept/
+index.html
+preview.json
+replies.json
+start.js
