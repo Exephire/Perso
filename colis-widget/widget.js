@@ -23,8 +23,14 @@ const RED = P("#C62E24", "#FF6B5E"), DASH = P("#1D1A2240", "#F1EDE450"), LEFT = 
 const { t, second, round, muted, root: base } = system({ ground: P("#FFFFFF", "#15171F"), ink: P("#1D1A22", "#F1EDE4"), gray: P("#1D1A22B3", "#F1EDE4B3"), muted: P("#1D1A229E", "#F1EDE48C"), accent: RED });
 
 // Pixel courier (12 x 16), two leg poses, and a cardboard box for delivered parcels.
-const PAL = { k: "#2A1D1A", r: "#E2403A", w: "#FFFFFF", s: "#F6C79A", b: "#3A6FD8", y: "#C98A3C", p: "#33405A", o: "#E88A2A", g: "#7A5A2A" };
-const HEAD = ["....kkkk....", "...krrrrk...", "..krrwrrrk..", "..kkkkkkkkkk", "..kssssssk..", "..kskssksk..", "..kssssssk..", "...kkssskk..", "..kbbbbbbk..", ".kybbbbbbbk.", ".kyybbbbbsk.", ".kyybbbbbk..", "..kkpppppk.."];
+const PAL = { k: "#2A1D1A", r: "#E2403A", w: "#FFFFFF", s: "#F6C79A", b: "#3A6FD8", y: "#C98A3C", p: "#33405A", o: "#E88A2A", g: "#7A5A2A",
+  n: "#1E3A6E", h: "#5A3420", B: "#3B82D6", L: "#9FD0F7", C: "#4A3A44", D: "#6B4226", W: "#B07A44", S: "#F2F8FF", T: "#8A5A34", Y: "#7FB2E8", q: "#E8D9B0" };
+// Original trainer-style courier: navy cap with a white badge, orange jacket, parcel backpack.
+const HEAD = ["...kkkkkk...", "..knnnnnnk..", "..knnwwnnk..", ".kBBBBBBBBk.", "..khsssshk..", "..kskssksk..", "..kssssssk..", "...kssssk...", "..kooooook..", ".kyooooooyk.", ".kyoowwooyk.", ".ksoooooosk.", "..kpppppk..."];
+// Relay counter (start) and snowy wooden chalet (home), drawn for this widget.
+const KIOSK = ["....kkkkk...", "....kBBBk...", "....kogok...", "....kBBBk...", "....kkqkk...", ".kkkkkqkkkk.", "kLLLLLqLLLLk", "kBCCCCqCCCBk", "kBCCCCCCCCBk", "kBBBBBBBBBBk", "kDWDWDWDWDWk", "kWLLWWWWLLWk", "kWLLWWWWLLWk", "kkkkkkkkkkkk"];
+const CHALET = [".....SSSS..kk.", "....SSSSSS.kDk", "...SSTTTTSSkDk", "..SSTTTTTTSSk.", ".SSTTTTTTTTSS.", "SSkkkkkkkkkkSS", ".kWWWWWWWWWWk.", ".kWYYWWWWYYWk.", ".kWYYWWWWYYWk.", ".kWWWWDDWWWWk.", ".kWWWWDDWWWWk.", ".kkkkkkkkkkkk."];
+const pix = (rows, w, h, label, offset) => Dots({ data: cells(rows), columns: rows[0].length, gap: 0, shape: "square", empty: "clear", width: w, height: h, label, offset });
 const LEGS = [["..kpp.kppk..", "..kpk..kpk..", "..kk...kkk.."], ["...kppppk...", "...kpkkpk...", "...kk..kk..."]];
 const BOXP = ["............", "............", "............", "............", "............", "............", "............", "..kkkkkkkk..", ".koooggoook.", ".kkkkkkkkkk.", ".koooggoook.", ".koooggoook.", ".koooggoook.", ".koooooooook", ".kkkkkkkkkk.", "............"];
 const cells = rows => rows.join("").split("").map(c => PAL[c] || null);
@@ -44,12 +50,12 @@ const view = (p, now, zone) => {
 
 // The lane: dotted path, shop at the start, house at the end, courier between.
 const lane = (w, h, v, frame = 0) => {
-  const ic = Math.min(22, h), sh = Math.round(h * 0.84), sw = sh * 0.75, x0 = ic + 4, x1 = w - ic - 4, sx = x0 - sw / 2 + (x1 - x0) * v.prog, mid = (sx + sw / 2) / w;
+  const bh = Math.min(h, h >= 60 ? 44 : 26), kw = bh * 12 / 14, hh = bh * 12 / 14, sh = Math.round(h * 0.84), sw = sh * 0.75, x0 = kw + 4, x1 = w - bh - 4, sx = x0 - sw / 2 + (x1 - x0) * v.prog, mid = (sx + sw / 2) / w;
   const path = (a, b, stroke) => Path({ d: [["M", a, 0.5], ["L", b, 0.5]], stroke, lineWidth: 3, dash: [4, 4], lineCap: "butt", width: w, height: 4, offset: { x: 0, y: h - 6 } });
   return ZStack({ align: "topLeading", width: w, height: h, privacy: true },
     path(x0 / w, Math.max(x0 / w, mid), RED), path(Math.max(x0 / w, mid), x1 / w, DASH),
-    Icon("storefront", { font: 17, style: "duotone", color: P("#1D1A22", "#F1EDE4"), fill: P("#F0D79C", "#8C7650"), width: ic, height: ic, offset: { x: 0, y: h - ic }, label: "Boutique" }),
-    Icon("house", { font: 17, style: "duotone", color: P("#1D1A22", "#F1EDE4"), fill: "#E2403A", width: ic, height: ic, offset: { x: w - ic, y: h - ic }, label: "Chez moi" }),
+    pix(KIOSK, kw, bh, "Centre de colis", { x: 0, y: h - bh }),
+    pix(CHALET, bh, hh, "Chez moi", { x: w - bh, y: h - hh }),
     ZStack({ offset: { x: v.done ? x1 - sw - 2 : sx, y: h - sh - 4 } }, sprite(sh, v.done ? BOXP : HEAD.concat(LEGS[frame % 2]), v.done ? "Colis livré" : "Livreur en route")));
 };
 
@@ -98,8 +104,8 @@ widget = {
     const heroH = xl ? 150 : 108, regionH = (ctx.height - 40) - (big ? 32 + heroH + 16 : 0);
     const n = small ? 1 : f === "medium" ? 2 : xl ? Math.min(6, Math.max(3, rest.length)) : 4, h = Math.floor((regionH - 32) / n);
     const row = (p, i) => { const v = view(p, ctx.now, ctx.timeZone), name = p.item || p.store;
-      if (f === "large") return link(p, HStack({ spacing: 8, height: h, maxWidth: "infinity" }, t(name, 15, "semibold", { width: 136, frameAlign: "leading", privacy: true }),
-        lane(w - 136 - 56 - 16, 24, v, i), HStack({ width: 56, frameAlign: "trailing" }, days(v, 15))));
+      if (big) return link(p, HStack({ spacing: 8, height: h, maxWidth: "infinity" }, t(name, 15, "semibold", { width: 136, frameAlign: "leading", privacy: true }),
+        lane(w - 136 - 56 - 16, xl ? 32 : 24, v, i), HStack({ width: 56, frameAlign: "trailing" }, days(v, 15))));
       const head = small ? VStack({ align: "leading", spacing: 2, ...LEFT }, t(name, 15, "semibold", { ...LEFT, minScale: 0.7, privacy: true }), days(v, 28))
         : HStack({ spacing: 8, height: 20 }, t(name, 15, "semibold", { ...LEFT, privacy: true }), days(v, 15));
       return link(p, VStack({ align: "leading", spacing: small ? 6 : 3, height: h, maxWidth: "infinity", frameAlign: "topLeading" }, head, lane(w, small ? h - 62 : Math.min(xl ? 64 : 40, h - 25), v, i))); };
