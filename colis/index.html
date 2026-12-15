@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mes colis</title>
-<meta name="claude:search" content="Suivi de colis qui lit les mails de commande et d'expédition dans Gmail et les range en une liste. Chaque colis a son petit chemin en pointillés où un livreur en pixel art avance de la boutique jusqu'à la maison, avec le nombre de jours avant l'arrivée. On peut aussi coller un mail ou un SMS de livraison, ou ajouter un colis à la main. Style jeu rétro 2D, façon carnet d'aventure.">
+<meta name="claude:search" content="Suivi de colis qui lit les mails de commande et d'expédition dans Gmail et Outlook et les range en une liste. Chaque colis a son petit chemin en pointillés où un livreur en pixel art avance de la boutique jusqu'à la maison, avec le nombre de jours avant l'arrivée. On peut aussi coller un mail ou un SMS de livraison, ou ajouter un colis à la main. Style jeu rétro 2D, façon carnet d'aventure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -100,7 +100,7 @@ textarea{min-height:160px;resize:vertical}
  <div class="top">
   <div><h1>Mes colis</h1><p class="sum" id="sum">Chargement de ton carnet…</p></div>
   <div class="acts">
-   <button class="pri" id="scan">Scanner Gmail</button>
+   <button class="pri" id="scan">Scanner mes mails</button>
    <button id="paste">Coller un mail</button>
    <button id="add">Ajouter</button>
   </div>
@@ -115,7 +115,7 @@ textarea{min-height:160px;resize:vertical}
  <div class="bar" id="bar" hidden><i></i></div>
  <div id="list"></div>
  <div class="how">
-  <b>D'où viennent les colis ?</b> « Scanner Gmail » lit tes mails de commande et d'expédition des 45 derniers jours (Amazon, Vinted, AliExpress, Fnac, Colissimo, Chronopost, Mondial Relay…), puis Claude en tire la boutique, l'article, le transporteur et la date prévue. Un colis qui n'est pas passé par Gmail ? Colle le SMS ou le mail avec « Coller un mail », ou ajoute-le à la main. Les dates prévues sont celles annoncées par les boutiques : le livreur avance chaque jour entre la date de commande et la date prévue.
+  <b>D'où viennent les colis ?</b> « Scanner mes mails » lit tes mails de commande et d'expédition des 45 derniers jours, dans Gmail et dans Outlook (Amazon, Vinted, AliExpress, Fnac, Colissimo, Chronopost, Mondial Relay…), puis Claude en tire la boutique, l'article, le transporteur et la date prévue. Un colis qui n'est passé par aucune des deux boîtes ? Colle le SMS ou le mail avec « Coller un mail », ou ajoute-le à la main. Les dates prévues sont celles annoncées par les boutiques : le livreur avance chaque jour entre la date de commande et la date prévue.
  </div>
 </main>
 
@@ -233,7 +233,7 @@ function render(){
  $('#t-go').textContent=`En route (${go.length})`;$('#t-done').textContent=`Livrés (${done.length})`;
  const list=tab==='go'?go:done;
  if(!list.length){
-  $('#list').innerHTML=tab==='go'?`<div class="empty"><h2>Le chemin est libre</h2><p>Lance « Scanner Gmail » pour retrouver tes commandes en cours, ou colle un mail de livraison.</p><button class="pri" data-a="scan">Scanner Gmail</button>
+  $('#list').innerHTML=tab==='go'?`<div class="empty"><h2>Le chemin est libre</h2><p>Lance « Scanner mes mails » pour retrouver tes commandes en cours dans Gmail et Outlook, ou colle un mail de livraison.</p><button class="pri" data-a="scan">Scanner mes mails</button>
   <div class="demo">${DEMO.map(p=>card(p,true)).join('')}<p class="small">Exemples d'aperçu : ils disparaissent dès que tu as de vrais colis.</p></div></div>`
   :`<div class="empty"><h2>Rien de livré pour l'instant</h2><p>Les colis reçus arrivent ici.</p></div>`;
   $('#list').querySelector('.demo')&&($('#list').querySelector('.demo').style.display='grid',$('#list').querySelector('.demo').style.gap='16px');
@@ -300,48 +300,93 @@ async function extract(blob){
  return Array.isArray(r)?r:(r&&r.parcels)||[];
 }
 
-/* ---------- Gmail scan ---------- */
+/* ---------- mail scan (Gmail + Outlook) ---------- */
 const Q='newer_than:45d -in:spam (category:purchases OR subject:(commande OR expédié OR expédiée OR expédition OR livraison OR livré OR colis OR order OR shipped OR shipment OR delivery OR delivered OR "out for delivery"))';
+const OQ='commande OR livraison OR expédié OR expédition OR colis OR livré OR order OR shipped OR delivery';
+const OUT='Microsoft 365';
 const text=v=>typeof v==='string'?v:'';
+const clean=s=>text(s).replace(/[͏​-‍­﻿]+/g,'').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').replace(/https?:\/\/\S{120,}/g,'[lien]');
+const isAuth=e=>e&&['needs_reauth','server_not_connected','selection_required','not_in_manifest','approval_required','blocked_by_policy'].includes(e.code);
+const why=(name,e)=>{const c=e&&e.code;
+ return c==='needs_reauth'?`${name} demande à être reconnecté (claude.ai → Réglages → Connecteurs)`
+  :c==='server_not_connected'||c==='selection_required'?`${name} n'est pas connecté (claude.ai → Réglages → Connecteurs)`
+  :c==='not_in_manifest'||c==='approval_required'?`accès à ${name} refusé, relance le scan pour l'autoriser`
+  :c==='blocked_by_policy'?`${name} n'est pas disponible pour cette page`
+  :c==='server_unavailable'?`${name} ne répond pas pour le moment`
+  :`${name} : le scan n'a pas abouti`};
+/* Outlook answers JSON objects one after another, sometimes in one text: split them. */
+function objects(res){
+ const out=[];const txt=(res&&res.content||[]).filter(b=>b&&b.type==='text').map(b=>b.text).join('\n');
+ let depth=0,start=-1,inStr=false,esc2=false;
+ for(let i=0;i<txt.length;i++){const ch=txt[i];
+  if(inStr){if(esc2)esc2=false;else if(ch==='\\')esc2=true;else if(ch==='"')inStr=false;continue}
+  if(ch==='"')inStr=true;else if(ch==='{'){if(!depth)start=i;depth++}else if(ch==='}'&&depth){depth--;if(!depth){try{out.push(JSON.parse(txt.slice(start,i+1)))}catch(_){}}}}
+ return out;
+}
+async function gmailBlocks(mcp,say){
+ const r=await mcp.callTool('Gmail','search_threads',{query:Q,pageSize:40,view:'THREAD_VIEW_SUMMARY'});
+ const ths=(r.payload&&r.payload.threads)||[];
+ const todo=ths.filter(t=>t&&t.id&&meta.seen[t.id]!==(t.messageCount||1));
+ const blocks=[],links={};
+ for(let i=0;i<todo.length;i++){
+  const t=todo[i];say(`Lecture de Gmail… <b>${i+1}/${todo.length}</b>`,.08+.3*(i/todo.length));
+  try{
+   const g=await mcp.callTool('Gmail','get_thread',{threadId:t.id,messageFormat:'PLAIN_TEXT'});
+   const msgs=(g.payload&&g.payload.messages)||[];
+   links[t.id]={url:text(g.payload&&g.payload.viewUrl)||text(t.viewUrl)};
+   const part=msgs.slice(-3).map(m=>`De: ${text(m.sender)}\nDate: ${text(m.date)}\nObjet: ${text(m.subject)}\n${clean(m.plaintextBody||m.snippet).slice(0,2200)}`).join('\n---\n');
+   blocks.push(`=== FIL ${t.id} ===\n${part}\n`);
+  }catch(e){if(isAuth(e))throw e}
+ }
+ return {blocks,links,done:()=>todo.forEach(t=>meta.seen[t.id]=t.messageCount||1),count:ths.length};
+}
+async function outlookBlocks(mcp,say){
+ say('Recherche dans Outlook…',.4);
+ let all=[],cursor=null;
+ for(let page=0;page<2;page++){
+  const r=await mcp.callTool(OUT,'outlook_email_search',cursor?{cursor}:{query:OQ,afterDateTime:'45 days ago',limit:25});
+  const objs=objects(r);
+  all=all.concat(objs.filter(o=>o&&o.id&&!('moreResults' in o)&&!('nextCursor' in o)));
+  const more=objs.find(o=>o&&o.nextCursor);cursor=more&&more.nextCursor;
+  if(!cursor)break;
+ }
+ const todo=all.filter(m=>!meta.seen['o:'+m.id]);
+ const blocks=[],links={};
+ for(const m of todo){
+  const id='o'+hash(m.id);
+  links[id]={url:/^https:\/\/outlook\.(live|office|office365)\.com\//.test(text(m.webLink))?m.webLink:''};
+  blocks.push(`=== FIL ${id} ===\nDe: ${text(m.senderName)} <${text(m.sender)}>\nDate: ${text(m.receivedDateTime)}\nObjet: ${text(m.subject)}\n${clean(m.summary).slice(0,900)}\n`);
+ }
+ return {blocks,links,done:()=>todo.forEach(m=>meta.seen['o:'+m.id]=1),count:all.length};
+}
 async function scan(){
  if(busy)return;busy=true;$('#scan').disabled=true;
  try{
   const mcp=await claude.use('mcp');
-  if(!mcp){status('La connexion Gmail n\'est pas disponible ici. Ouvre la page sur claude.ai, ou colle tes mails.');return}
-  status('Recherche des mails de commande…',.05);
-  const r=await mcp.callTool('Gmail','search_threads',{query:Q,pageSize:40,view:'THREAD_VIEW_SUMMARY'});
-  const ths=(r.payload&&r.payload.threads)||[];
-  const todo=ths.filter(t=>t&&t.id&&meta.seen[t.id]!==(t.messageCount||1));
-  if(!todo.length){status(ths.length?`<b>Rien de neuf</b> dans tes ${ths.length} mails de commande.`:'Aucun mail de commande ces 45 derniers jours.');return}
-  const threads={},chunks=[];let cur='';
-  for(let i=0;i<todo.length;i++){
-   const t=todo[i];status(`Lecture des mails… <b>${i+1}/${todo.length}</b>`,.1+.5*(i/todo.length));
-   try{
-    const g=await mcp.callTool('Gmail','get_thread',{threadId:t.id,messageFormat:'PLAIN_TEXT'});
-    const msgs=(g.payload&&g.payload.messages)||[];
-    threads[t.id]={url:text(g.payload&&g.payload.viewUrl)||text(t.viewUrl)};
-    const part=msgs.slice(-3).map(m=>`De: ${text(m.sender)}\nDate: ${text(m.date)}\nObjet: ${text(m.subject)}\n${text(m.plaintextBody||m.snippet).replace(/\s+\n/g,'\n').replace(/https?:\/\/\S{120,}/g,'[lien]').slice(0,2200)}`).join('\n---\n');
-    const block=`=== FIL ${t.id} ===\n${part}\n`;
-    if(cur.length+block.length>14000){chunks.push(cur);cur=''}
-    cur+=block;
-   }catch(e){if(e&&(e.code==='needs_reauth'||e.code==='server_not_connected'||e.code==='not_in_manifest'||e.code==='approval_required'))throw e}
+  if(!mcp){status('La connexion à tes mails n\'est pas disponible ici. Ouvre la page sur claude.ai, ou colle tes mails.');return}
+  status('Recherche des mails de commande…',.04);
+  const got=[],errs=[];
+  for(const [name,fn] of [['Gmail',gmailBlocks],['Outlook',outlookBlocks]]){
+   try{got.push(await fn(mcp,status))}catch(e){errs.push(why(name,e))}
   }
+  const blocks=got.flatMap(g=>g.blocks),threads=Object.assign({},...got.map(g=>g.links)),total=got.reduce((a,g)=>a+g.count,0);
+  const note=errs.length?' · '+esc(errs.join(' · ')):'';
+  if(!blocks.length){got.forEach(g=>g.done());saveMeta();
+   status(got.length?(total?`<b>Rien de neuf</b> dans tes ${total} mails de commande.`:'Aucun mail de commande ces 45 derniers jours.')+note:'Aucune boîte mail lue'+note);return}
+  const chunks=[];let cur='';
+  for(const bl of blocks){if(cur.length+bl.length>14000){chunks.push(cur);cur=''}cur+=bl}
   if(cur)chunks.push(cur);
   let n=0,u=0;
   for(let i=0;i<chunks.length;i++){
    status(`Claude trie tes commandes… <b>${i+1}/${chunks.length}</b>`,.6+.38*(i/chunks.length));
    const res=merge(await extract(chunks[i]),{threads});n+=res.n;u+=res.u;
   }
-  todo.forEach(t=>meta.seen[t.id]=t.messageCount||1);meta.last=Date.now();saveMeta();
-  status(`<b>${n} nouveau${n>1?'x':''} colis</b>${u?`, ${u} mis à jour`:''} · ${todo.length} mails lus.`);
+  got.forEach(g=>g.done());meta.last=Date.now();saveMeta();
+  status(`<b>${n} nouveau${n>1?'x':''} colis</b>${u?`, ${u} mis à jour`:''} · ${blocks.length} mails lus.`+note);
  }catch(e){
   const c=e&&e.code;
-  status(c==='needs_reauth'?'Gmail demande à être reconnecté : claude.ai → Réglages → Connecteurs.'
-   :c==='server_not_connected'||c==='selection_required'?'Gmail n\'est pas connecté : ajoute-le dans claude.ai → Réglages → Connecteurs.'
-   :c==='not_in_manifest'||c==='approval_required'?'Accès à Gmail refusé pour cette page. Relance « Scanner Gmail » pour l\'autoriser.'
-   :c==='no_sample'||c==='not_granted'?'Claude n\'est pas disponible ici pour lire les mails.'
+  status(c==='no_sample'||c==='not_granted'?'Claude n\'est pas disponible ici pour lire les mails.'
    :c==='rate_limited'?'Trop de demandes d\'un coup, réessaie dans une minute.'
-   :c==='server_unavailable'?'Gmail ne répond pas pour le moment, réessaie dans un instant.'
    :'Le scan n\'a pas abouti'+(e&&e.message?' : '+esc(String(e.message).slice(0,140)):'.'));
  }finally{busy=false;$('#scan').disabled=false}
 }
