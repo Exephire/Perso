@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes colis</title>
+<meta name="claude:search" content="Suivi de colis qui lit les mails de commande et d'expédition dans Gmail et les range en une liste. Chaque colis a son petit chemin en pointillés où un livreur en pixel art avance de la boutique jusqu'à la maison, avec le nombre de jours avant l'arrivée. On peut aussi coller un mail ou un SMS de livraison, ou ajouter un colis à la main. Style jeu rétro 2D, façon carnet d'aventure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8ec,#14161d);--card:light-dark(#ffffff,#1f222c);--ink:light-dark(#1d1a22,#f1ede4);--mute:light-dark(#6b6370,#a8a2ad);
+--red:#d9372b;--red2:light-dark(#b52a20,#e0544a);--yel:#ffcc33;--line:light-dark(#eadfcc,#2e3240);
+--grass:light-dark(#8fd16a,#386b3b);--grass2:light-dark(#76bd52,#2c5730);--sand:light-dark(#f0d79c,#8c7650);--sand2:light-dark(#c9a865,#5e4f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.px{font-family:"Pixelify Sans",ui-monospace,monospace}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--card);padding:0 14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.pri{background:var(--yel);color:#1d1a22}
+button.ghost{border:0;box-shadow:none;background:transparent;padding:0 10px;color:var(--mute);font-weight:700}
+button:disabled{opacity:.55;cursor:wait}
+header{background:var(--red);color:#fff;padding:22px max(4vw,16px) 0;position:relative;overflow:hidden}
+.top{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-bottom:18px}
+h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0;font-weight:700}
+.sum{margin:6px 0 0;font-weight:600;opacity:.95}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{border-color:#1d1a22;box-shadow:0 3px 0 #1d1a22;color:#1d1a22;background:#fff}
+.acts button.pri{background:var(--yel)}
+.tabs{max-width:980px;margin:0 auto;display:flex;gap:4px}
+.tabs button{border:0;box-shadow:none;border-radius:10px 10px 0 0;background:rgba(0,0,0,.18);color:#fff;font-family:"Pixelify Sans",monospace;font-size:17px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+.status{min-height:24px;color:var(--mute);font-weight:600;margin:0 0 12px}
+.status b{color:var(--ink)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+#list{display:grid;gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px 12px}
+.card.late{border-color:var(--red)}
+.hd{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.who{font-weight:800;font-size:18px;line-height:1.2}
+.what{color:var(--mute);font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.days{text-align:right;flex:none}
+.days b{display:block;font-family:"Pixelify Sans",monospace;font-size:34px;line-height:1;font-weight:700}
+.days span{font-size:13px;color:var(--mute);font-weight:700}
+.late .days b{color:var(--red2)}
+.chip{display:inline-block;font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--line);margin-top:6px}
+.chip.out{background:var(--yel);color:#1d1a22}.chip.done{background:var(--grass);color:#14301a}
+.lane{position:relative;height:96px;margin:12px 0 6px;border-radius:12px;background:var(--grass);overflow:hidden;
+ background-image:radial-gradient(var(--grass2) 1.5px,transparent 1.6px);background-size:14px 14px}
+.road{position:absolute;left:44px;right:44px;top:50px;height:12px;border-radius:6px;background:var(--sand);box-shadow:inset 0 -3px 0 var(--sand2)}
+.dots{position:absolute;left:52px;right:52px;top:54px;height:4px;background:repeating-linear-gradient(90deg,var(--sand2) 0 8px,transparent 8px 16px)}
+.walked{position:absolute;left:52px;top:54px;height:4px;background:repeating-linear-gradient(90deg,var(--red) 0 8px,transparent 8px 16px);width:calc((100% - 104px)*var(--p))}
+.ico{position:absolute;bottom:14px;width:44px;height:44px}
+.ico.a{left:4px}.ico.b{right:4px}
+.ico svg,.npc svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+.tag{position:absolute;bottom:2px;font-size:11px;font-weight:800;color:#14301a;background:rgba(255,255,255,.75);padding:0 5px;border-radius:4px;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag.a{left:4px}.tag.b{right:4px}
+.npc{position:absolute;bottom:22px;width:36px;height:48px;left:calc(40px + (100% - 116px)*var(--p))}
+.npc .f2{display:none}
+.walk .npc svg{animation:bob .5s steps(1) infinite}
+.walk .npc .f1{animation:fa .5s steps(1) infinite}.walk .npc .f2{display:inline;animation:fb .5s steps(1) infinite}
+@keyframes fa{50%{opacity:0}}@keyframes fb{0%{opacity:0}50%{opacity:1}}
+@keyframes bob{50%{transform:translateY(-2px)}}
+.bub{position:absolute;bottom:68px;z-index:1;left:calc(40px + (100% - 116px)*var(--p) + 22px);background:#fff;color:#1d1a22;border:2px solid #1d1a22;border-radius:8px;font:700 13px "Pixelify Sans",monospace;padding:0 6px;white-space:nowrap}
+.tuft{position:absolute;width:10px;height:6px;border-left:3px solid var(--grass2);border-right:3px solid var(--grass2)}
+.ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:14px;color:var(--mute);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;font-size:14px}
+.meta a{color:var(--red2);font-weight:800}
+.meta code{font-size:13px;background:var(--line);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.meta .sp{flex:1}
+.empty{text-align:center;padding:26px 10px 10px}
+.empty h2{font-size:26px;margin:0 0 6px}
+.empty p{margin:0 auto 14px;max-width:46ch;color:var(--mute)}
+.demo{opacity:.92;text-align:left;margin-top:18px}
+.small{font-size:13px;color:var(--mute);margin:6px 0 0}
+.how{margin-top:30px;border-top:2px dashed var(--line);padding-top:16px;color:var(--mute);font-size:15px}
+.how b{color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(10,8,14,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:18px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 6px 0 var(--ink)}
+.dlg h2{margin:0 0 12px;font-size:26px}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fg .w{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:14px;font-weight:800}
+input,select,textarea{font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-weight:600}
+textarea{min-height:160px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.row .l{margin-right:auto}
+@media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}.days b{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.walk .npc svg,.walk .npc .f1,.walk .npc .f2{animation:none}.walk .npc .f2{display:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>Mes colis</h1><p class="sum" id="sum">Chargement de ton carnet…</p></div>
+  <div class="acts">
+   <button class="pri" id="scan">Scanner Gmail</button>
+   <button id="paste">Coller un mail</button>
+   <button id="add">Ajouter</button>
+  </div>
+ </div>
+ <div class="tabs" role="tablist">
+  <button role="tab" id="t-go" aria-selected="true">En route</button>
+  <button role="tab" id="t-done" aria-selected="false">Livrés</button>
+ </div>
+</header>
+<main>
+ <p class="status" id="st"></p>
+ <div class="bar" id="bar" hidden><i></i></div>
+ <div id="list"></div>
+ <div class="how">
+  <b>D'où viennent les colis ?</b> « Scanner Gmail » lit tes mails de commande et d'expédition des 45 derniers jours (Amazon, Vinted, AliExpress, Fnac, Colissimo, Chronopost, Mondial Relay…), puis Claude en tire la boutique, l'article, le transporteur et la date prévue. Un colis qui n'est pas passé par Gmail ? Colle le SMS ou le mail avec « Coller un mail », ou ajoute-le à la main. Les dates prévues sont celles annoncées par les boutiques : le livreur avance chaque jour entre la date de commande et la date prévue.
+ </div>
+</main>
+
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt">
+ <h2 id="dt">Ajouter un colis</h2>
+ <form id="fm">
+  <div class="fg">
+   <label>Boutique<input id="f-store" required maxlength="60" placeholder="Amazon"></label>
+   <label>Transporteur<input id="f-carrier" maxlength="40" placeholder="Colissimo"></label>
+   <label class="w">Article<input id="f-item" maxlength="120" placeholder="Manette sans fil"></label>
+   <label>Commandé le<input id="f-od" type="date" required></label>
+   <label>Arrivée prévue<input id="f-eta" type="date"></label>
+   <label>Statut<select id="f-status"></select></label>
+   <label>N° de suivi<input id="f-trk" maxlength="60"></label>
+   <label class="w">Lien de suivi<input id="f-url" type="url" maxlength="400" placeholder="https://…"></label>
+  </div>
+  <div class="row"><button type="button" class="ghost l" id="f-del" hidden>Supprimer</button><button type="button" id="f-cancel">Annuler</button><button class="pri" type="submit">Enregistrer</button></div>
+ </form>
+</div></div>
+
+<div class="ov" id="ov2"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pt">
+ <h2 id="pt">Coller un mail ou un SMS</h2>
+ <label>Le texte de la commande ou de l'expédition<textarea id="p-txt" placeholder="Votre colis 6A123… sera livré demain entre 9h et 13h…"></textarea></label>
+ <p class="small">Claude lit le texte et crée le colis. Rien n'est envoyé ailleurs.</p>
+ <div class="row"><button type="button" id="p-cancel">Annuler</button><button class="pri" type="button" id="p-go">Analyser</button></div>
+</div></div>
+
+<script>
+{
+const ST={ordered:'Commandé',shipped:'Expédié',transit:'En transit',out:'En livraison',delivered:'Livré',cancelled:'Annulé'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dd=(a,b)=>Math.round((a-b)/864e5);
+const fdate=s=>{const d=pd(s);return d?d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'?'};
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const hash=s=>{let h=5381;for(const c of String(s))h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const keyOf=p=>{const o=String(p.orderId||'').replace(/\s/g,'').toLowerCase(),t=String(p.tracking||'').replace(/\s/g,'').toLowerCase();
+ return 'c'+hash(t?('t:'+t):o?('o:'+String(p.store||'').toLowerCase()+o):('x:'+(p.threadId||'')+(p.store||'')+(p.item||'')))};
+
+/* ---------- pixel art ---------- */
+const PAL={k:'#2a1d1a',r:'#e2403a',w:'#ffffff',s:'#f6c79a',b:'#3a6fd8',y:'#c98a3c',p:'#33405a',g:'#7a5a2a',t:'#d9372b',c:'#ffcc33',h:'#a5d8ff',d:'#8a5a32',m:'#f4f1ea',o:'#e88a2a'};
+const px=(rows,cls='')=>{let r='';rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(PAL[ch])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[ch]}"/>`}));
+ return `<g class="${cls}">${r}</g>`};
+const head=["....kkkk....","...krrrrk...","..krrwrrrk..","..kkkkkkkkkk","..kssssssk..","..kskssksk..","..kssssssk..","...kkssskk..","..kbbbbbbk..",".kybbbbbbbk.",".kyybbbbbsk.",".kyybbbbbk..","..kkpppppk.."];
+const legA=["..kpp.kppk..","..kpk..kpk..","..kk...kkk.."],legB=["...kppppk...","...kpkkpk...","...kk..kk..."];
+const NPC=`<svg viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true">${px(head.concat(legA),'f1')}${px(head.concat(legB),'f2')}</svg>`;
+const BOX=`<svg viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true">${px(["","","","","","","","..kkkkkkkk..",".koooggoook.",".kkkkkkkkkk.",".koooggoook.",".koooggoook.",".koooggoook.",".koooooooook",".kkkkkkkkkk."])}</svg>`;
+const SHOP=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${px(["................","..kkkkkkkkkkkk..",".ktwtwtwtwtwtwk.",".ktwtwtwtwtwtwk.",".kkkkkkkkkkkkkk.","..kmmmmmmmmmmk..","..kmkkkmmkkkmk..","..kmkhkmmkhkmk..","..kmkkkmmkkkmk..","..kmmmmmmmmmmk..","..kmmmkkkkmmmk..","..kmmmkddkmmmk..","..kmmmkddkmmmk..","..kmmmkdckmmmk..","..kkkkkkkkkkkk..","................"])}</svg>`;
+const HOME=`<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${px([".......kk.......","......krrk......",".....krrrrk.....","....krrrrrrk....","...krrrrrrrrk...","..krrrrrrrrrrk..",".kkkkkkkkkkkkkk.","..kmmmmmmmmmmk..","..kmkkkmmmmmmk..","..kmkhkmmkkkmk..","..kmkkkmmkddkk..","..kmmmmmmkddkk..","..kmmmmmmkdckk..","..kmmmmmmkddkk..","..kkkkkkkkkkkk..","................"])}</svg>`;
+
+/* ---------- state ---------- */
+let items={},tab='go',db=null,uid=null,col=null,meta={seen:{}},busy=false,loaded=false;
+const LS='mes-colis-v1';
+const lsLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'{}');items=v.items||{};meta=v.meta||{seen:{}}}catch(e){}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({items,meta}))}catch(e){}};
+
+function view(p){
+ const t=today(),od=pd(p.orderDate)||t,eta=pd(p.eta);
+ const done=p.status==='delivered';
+ let prog,big,small,late=false;
+ if(done){prog=1;big='✓';small=p.deliveredAt?'livré le '+fdate(p.deliveredAt):'livré'}
+ else if(p.status==='cancelled'){prog=0;big='—';small='annulé'}
+ else if(eta){
+  const tot=Math.max(1,dd(eta,od)),el=dd(t,od),left=dd(eta,t);
+  prog=Math.min(.94,Math.max(.04,el/tot));
+  if(p.status==='out'){prog=Math.max(prog,.88)}
+  if(left>1){big='J-'+left;small='dans '+left+' jours'}
+  else if(left===1){big='J-1';small='demain'}
+  else if(left===0){big='Auj.';small="aujourd'hui"}
+  else{late=true;prog=.94;big='+'+(-left)+' j';small='de retard'}
+ }else{
+  const st={ordered:.08,shipped:.3,transit:.55,out:.88}[p.status]??.2;
+  prog=st;big='?';small='date inconnue'}
+ return {prog,big,small,late,done};
+}
+
+function card(p,demo){
+ const v=view(p);
+ const url=safeUrl(p.url);
+ const h=parseInt(hash(p.id||p.store),36);
+ const tufts=[0,1,2,3].map(i=>`<span class="tuft" style="left:${12+((h>>(i*5))%76)}%;top:${6+((h>>(i*3))%14)}px"></span>`).join('');
+ const walking=!v.done&&p.status!=='cancelled'&&p.status!=='ordered';
+ const bubble=v.late?'<span class="bub">!</span>':p.status==='out'?'<span class="bub">bientôt !</span>':'';
+ const chip=v.done?'done':p.status==='out'?'out':'';
+ return `<article class="card${v.late?' late':''}${walking?' walk':''}" data-id="${esc(p.id)}">
+ <div class="hd"><div><div class="who">${esc(p.store||'Boutique')}</div><div class="what">${esc(p.item||'Article')}</div>
+ <span class="chip ${chip}">${esc(ST[p.status]||'En route')}${p.carrier?' · '+esc(p.carrier):''}</span></div>
+ <div class="days"><b>${esc(v.big)}</b><span>${esc(v.small)}</span></div></div>
+ <div class="lane" style="--p:${v.prog.toFixed(3)}" role="img" aria-label="${esc((p.store||'')+' : '+v.small)}">
+  ${tufts}<div class="road"></div><div class="dots"></div><div class="walked"></div>
+  <div class="ico a">${SHOP}</div><div class="ico b">${HOME}</div>
+  <span class="tag a">${esc(p.store||'')}</span><span class="tag b">Chez moi</span>
+  <div class="npc">${v.done?BOX:NPC}</div>${bubble}
+ </div>
+ <div class="ft"><span>Commandé ${esc(fdate(p.orderDate))}</span><span>${p.eta?'Prévu '+esc(fdate(p.eta)):'Arrivée non annoncée'}</span></div>
+ ${demo?'':`<div class="meta">${p.tracking?`<code>${esc(p.tracking)}</code><button class="ghost" data-a="copy">Copier</button>`:''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Suivre</a>`:''}${p.mailUrl&&safeUrl(p.mailUrl)?`<a href="${esc(p.mailUrl)}" target="_blank" rel="noopener">Mail</a>`:''}<span class="sp"></span>
+ ${v.done?'':`<button class="ghost" data-a="got">Reçu</button>`}<button class="ghost" data-a="edit">Modifier</button></div>`}
+ </article>`;
+}
+
+const DEMO=[
+ {id:'d1',store:'Boutique de jeux',item:'Manette sans fil',carrier:'Colissimo',status:'transit',orderDate:ymd(new Date(Date.now()-3*864e5)),eta:ymd(new Date(Date.now()+2*864e5))},
+ {id:'d2',store:'Marketplace',item:'Classeur de cartes 360 places',carrier:'Mondial Relay',status:'out',orderDate:ymd(new Date(Date.now()-6*864e5)),eta:ymd(new Date())}];
+
+function render(){
+ const all=Object.values(items);
+ const go=all.filter(p=>p.status!=='delivered'&&p.status!=='cancelled').sort((a,b)=>(a.eta||'9999').localeCompare(b.eta||'9999'));
+ const done=all.filter(p=>p.status==='delivered'||p.status==='cancelled').sort((a,b)=>(b.deliveredAt||b.eta||'').localeCompare(a.deliveredAt||a.eta||''));
+ const next=go.find(p=>p.eta&&!view(p).late);
+ $('#sum').textContent=!loaded?'Chargement de ton carnet…':go.length?`${go.length} colis en route`+(next?` · prochain : ${next.store||'?'} ${view(next).small}`:''):'Aucun colis en route';
+ $('#t-go').textContent=`En route (${go.length})`;$('#t-done').textContent=`Livrés (${done.length})`;
+ const list=tab==='go'?go:done;
+ if(!list.length){
+  $('#list').innerHTML=tab==='go'?`<div class="empty"><h2>Le chemin est libre</h2><p>Lance « Scanner Gmail » pour retrouver tes commandes en cours, ou colle un mail de livraison.</p><button class="pri" data-a="scan">Scanner Gmail</button>
+  <div class="demo">${DEMO.map(p=>card(p,true)).join('')}<p class="small">Exemples d'aperçu : ils disparaissent dès que tu as de vrais colis.</p></div></div>`
+  :`<div class="empty"><h2>Rien de livré pour l'instant</h2><p>Les colis reçus arrivent ici.</p></div>`;
+  $('#list').querySelector('.demo')&&($('#list').querySelector('.demo').style.display='grid',$('#list').querySelector('.demo').style.gap='16px');
+  return}
+ $('#list').innerHTML=list.map(p=>card(p)).join('');
+}
+
+/* ---------- storage ---------- */
+async function save(p){
+ items[p.id]=p;lsSave();render();
+ if(col){try{await db.doc(col+'/'+p.id).set(p)}catch(e){status('Pas pu enregistrer en ligne, gardé sur cet appareil.')}}
+}
+async function del(id){
+ delete items[id];lsSave();render();
+ if(col){try{await db.doc(col+'/'+id).delete()}catch(e){}}
+}
+async function saveMeta(){
+ const ks=Object.keys(meta.seen);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete meta.seen[k]);
+ lsSave();if(db&&uid){try{await db.doc('data/users/'+uid+'/state/scan').set(meta)}catch(e){}}
+}
+function status(html,frac){$('#st').innerHTML=html;const b=$('#bar');if(frac==null){b.hidden=true}else{b.hidden=false;b.firstElementChild.style.width=Math.round(frac*100)+'%'}}
+
+/* ---------- merge extracted parcels ---------- */
+function merge(list,src){
+ let n=0,u=0;
+ for(const r of list||[]){
+  if(!r||typeof r!=='object')continue;
+  const p={store:String(r.store||'').slice(0,60),item:String(r.item||'').slice(0,120),carrier:String(r.carrier||'').slice(0,40),
+   tracking:String(r.tracking||'').slice(0,60),orderId:String(r.orderId||'').slice(0,60),url:safeUrl(String(r.trackingUrl||'')),
+   orderDate:pd(r.orderDate)?String(r.orderDate).slice(0,10):'',eta:pd(r.eta)?String(r.eta).slice(0,10):'',
+   status:ST[r.status]?r.status:'ordered',threadId:String(r.threadId||src?.threadId||'').slice(0,40)};
+  if(!p.store&&!p.item)continue;
+  const th=src?.threads?.[p.threadId];if(th)p.mailUrl=safeUrl(th.url);
+  p.id=keyOf(p);
+  const old=items[p.id]||Object.values(items).find(o=>(p.tracking&&o.tracking===p.tracking)||(p.orderId&&o.orderId===p.orderId&&o.store.toLowerCase()===p.store.toLowerCase()));
+  if(old){
+   const m={...old};
+   const rank={ordered:0,shipped:1,transit:2,out:3,delivered:4,cancelled:5};
+   if(!old.manual&&rank[p.status]>=rank[old.status||'ordered'])m.status=p.status;
+   for(const k of ['carrier','tracking','url','mailUrl','item','orderId'])if(p[k]&&!old[k])m[k]=p[k];
+   if(p.eta&&!old.manual)m.eta=p.eta;
+   if(!m.orderDate&&p.orderDate)m.orderDate=p.orderDate;
+   if(m.status==='delivered'&&!m.deliveredAt)m.deliveredAt=p.eta||ymd(today());
+   if(JSON.stringify(m)!==JSON.stringify(old)){save(m);u++}
+  }else{
+   if(!p.orderDate)p.orderDate=ymd(today());
+   if(p.status==='delivered')p.deliveredAt=p.eta||ymd(today());
+   save(p);n++}
+ }
+ return {n,u};
+}
+
+const PROMPT=(t,blob)=>`Tu extrais des colis (achats en ligne) depuis des mails ou SMS en français ou en anglais. Aujourd'hui : ${t}.
+Pour chaque COMMANDE réelle de l'utilisateur (ignore pubs, newsletters, promos, paniers abandonnés, factures sans envoi, remboursements), renvoie un objet :
+{"threadId": id du fil source ou "", "store": boutique ou site (ex "Amazon","Vinted","AliExpress"), "item": article court (max 8 mots), "orderId": n° de commande ou "", "carrier": transporteur ou "", "tracking": n° de suivi ou "", "trackingUrl": lien https de suivi ou "", "orderDate": "YYYY-MM-DD", "eta": "YYYY-MM-DD" date de livraison prévue (si une fourchette, prends la fin ; déduis l'année ; "" si inconnue), "status": un de ordered|shipped|transit|out|delivered|cancelled}
+Plusieurs mails d'une même commande = un seul objet, avec le statut le plus récent. Réponds uniquement en JSON : {"parcels":[...]}.
+
+${blob}`;
+
+async function extract(blob){
+ const sample=await claude.use('sample');
+ if(!sample)throw {code:'no_sample'};
+ const r=await sample.json(PROMPT(ymd(today()),blob),{modelTier:'default'});
+ return Array.isArray(r)?r:(r&&r.parcels)||[];
+}
+
+/* ---------- Gmail scan ---------- */
+const Q='newer_than:45d -in:spam (category:purchases OR subject:(commande OR expédié OR expédiée OR expédition OR livraison OR livré OR colis OR order OR shipped OR shipment OR delivery OR delivered OR "out for delivery"))';
+const text=v=>typeof v==='string'?v:'';
+async function scan(){
+ if(busy)return;busy=true;$('#scan').disabled=true;
+ try{
+  const mcp=await claude.use('mcp');
+  if(!mcp){status('La connexion Gmail n\'est pas disponible ici. Ouvre la page sur claude.ai, ou colle tes mails.');return}
+  status('Recherche des mails de commande…',.05);
+  const r=await mcp.callTool('Gmail','search_threads',{query:Q,pageSize:40,view:'THREAD_VIEW_SUMMARY'});
+  const ths=(r.payload&&r.payload.threads)||[];
+  const todo=ths.filter(t=>t&&t.id&&meta.seen[t.id]!==(t.messageCount||1));
+  if(!todo.length){status(ths.length?`<b>Rien de neuf</b> dans tes ${ths.length} mails de commande.`:'Aucun mail de commande ces 45 derniers jours.');return}
+  const threads={},chunks=[];let cur='';
+  for(let i=0;i<todo.length;i++){
+   const t=todo[i];status(`Lecture des mails… <b>${i+1}/${todo.length}</b>`,.1+.5*(i/todo.length));
+   try{
+    const g=await mcp.callTool('Gmail','get_thread',{threadId:t.id,messageFormat:'PLAIN_TEXT'});
+    const msgs=(g.payload&&g.payload.messages)||[];
+    threads[t.id]={url:text(g.payload&&g.payload.viewUrl)||text(t.viewUrl)};
+    const part=msgs.slice(-3).map(m=>`De: ${text(m.sender)}\nDate: ${text(m.date)}\nObjet: ${text(m.subject)}\n${text(m.plaintextBody||m.snippet).replace(/\s+\n/g,'\n').replace(/https?:\/\/\S{120,}/g,'[lien]').slice(0,2200)}`).join('\n---\n');
+    const block=`=== FIL ${t.id} ===\n${part}\n`;
+    if(cur.length+block.length>14000){chunks.push(cur);cur=''}
+    cur+=block;
+   }catch(e){if(e&&(e.code==='needs_reauth'||e.code==='server_not_connected'||e.code==='not_in_manifest'||e.code==='approval_required'))throw e}
+  }
+  if(cur)chunks.push(cur);
+  let n=0,u=0;
+  for(let i=0;i<chunks.length;i++){
+   status(`Claude trie tes commandes… <b>${i+1}/${chunks.length}</b>`,.6+.38*(i/chunks.length));
+   const res=merge(await extract(chunks[i]),{threads});n+=res.n;u+=res.u;
+  }
+  todo.forEach(t=>meta.seen[t.id]=t.messageCount||1);meta.last=Date.now();saveMeta();
+  status(`<b>${n} nouveau${n>1?'x':''} colis</b>${u?`, ${u} mis à jour`:''} · ${todo.length} mails lus.`);
+ }catch(e){
+  const c=e&&e.code;
+  status(c==='needs_reauth'?'Gmail demande à être reconnecté : claude.ai → Réglages → Connecteurs.'
+   :c==='server_not_connected'||c==='selection_required'?'Gmail n\'est pas connecté : ajoute-le dans claude.ai → Réglages → Connecteurs.'
+   :c==='not_in_manifest'||c==='approval_required'?'Accès à Gmail refusé pour cette page. Relance « Scanner Gmail » pour l\'autoriser.'
+   :c==='no_sample'||c==='not_granted'?'Claude n\'est pas disponible ici pour lire les mails.'
+   :c==='rate_limited'?'Trop de demandes d\'un coup, réessaie dans une minute.'
+   :c==='server_unavailable'?'Gmail ne répond pas pour le moment, réessaie dans un instant.'
+   :'Le scan n\'a pas abouti'+(e&&e.message?' : '+esc(String(e.message).slice(0,140)):'.'));
+ }finally{busy=false;$('#scan').disabled=false}
+}
+
+/* ---------- paste ---------- */
+async function analyse(){
+ const t=$('#p-txt').value.trim();if(!t)return;
+ const b=$('#p-go');b.disabled=true;b.textContent='Analyse…';
+ try{const res=merge(await extract('=== TEXTE COLLÉ ===\n'+t.slice(0,12000)));
+  close('#ov2');$('#p-txt').value='';status(res.n||res.u?`<b>${res.n} colis ajouté${res.n>1?'s':''}</b>${res.u?`, ${res.u} mis à jour`:''}.`:'Aucune commande trouvée dans ce texte.')}
+ catch(e){status(e&&e.code==='no_sample'?'Claude n\'est pas disponible ici : ajoute le colis à la main.':'L\'analyse n\'a pas abouti, réessaie.')}
+ finally{b.disabled=false;b.textContent='Analyser'}
+}
+
+/* ---------- form ---------- */
+let editing=null,lastFocus=null;
+$('#f-status').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+function open(sel){lastFocus=document.activeElement;$(sel).classList.add('on');setTimeout(()=>$(sel).querySelector('input,textarea').focus(),30)}
+function close(sel){$(sel).classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function form(p){
+ editing=p||null;$('#dt').textContent=p?'Modifier le colis':'Ajouter un colis';$('#f-del').hidden=!p;
+ const v=p||{status:'ordered',orderDate:ymd(today())};
+ $('#f-store').value=v.store||'';$('#f-item').value=v.item||'';$('#f-carrier').value=v.carrier||'';$('#f-od').value=v.orderDate||'';
+ $('#f-eta').value=v.eta||'';$('#f-status').value=v.status||'ordered';$('#f-trk').value=v.tracking||'';$('#f-url').value=v.url||'';
+ open('#ov');
+}
+$('#fm').addEventListener('submit',e=>{e.preventDefault();
+ const p={...(editing||{}),store:$('#f-store').value.trim(),item:$('#f-item').value.trim(),carrier:$('#f-carrier').value.trim(),
+  orderDate:$('#f-od').value,eta:$('#f-eta').value,status:$('#f-status').value,tracking:$('#f-trk').value.trim(),url:safeUrl($('#f-url').value.trim()),manual:true};
+ if(!p.id)p.id='m'+Date.now().toString(36);
+ if(p.status==='delivered'&&!p.deliveredAt)p.deliveredAt=ymd(today());
+ if(p.status!=='delivered')delete p.deliveredAt;
+ save(p);close('#ov');});
+$('#f-cancel').onclick=()=>close('#ov');
+$('#f-del').onclick=()=>{if(editing){const id=editing.id,old=items[id];del(id);close('#ov');
+ status(`Colis supprimé. <button class="ghost" id="undo">Annuler</button>`);$('#undo').onclick=()=>{save(old);status('')}}};
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)close('#'+o.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>close('#'+o.id))});
+
+$('#scan').onclick=scan;$('#add').onclick=()=>form();
+$('#paste').onclick=()=>open('#ov2');$('#p-cancel').onclick=()=>close('#ov2');$('#p-go').onclick=analyse;
+const setTab=t=>{tab=t;$('#t-go').setAttribute('aria-selected',t==='go');$('#t-done').setAttribute('aria-selected',t==='done');render()};
+$('#t-go').onclick=()=>setTab('go');$('#t-done').onclick=()=>setTab('done');
+$('#list').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ if(b.dataset.a==='scan')return scan();
+ const p=items[b.closest('.card')?.dataset.id];if(!p)return;
+ if(b.dataset.a==='edit')form(p);
+ if(b.dataset.a==='got'){const old={...p};save({...p,status:'delivered',deliveredAt:ymd(today()),manual:true});
+  status(`${esc(p.store)} : livré ! <button class="ghost" id="undo">Annuler</button>`);$('#undo').onclick=()=>{save(old);status('')}}
+ if(b.dataset.a==='copy'){try{await navigator.clipboard.writeText(p.tracking);b.textContent='Copié'}catch(_){b.textContent='Copie refusée'}setTimeout(()=>b.textContent='Copier',1500)}
+});
+
+/* ---------- boot ---------- */
+lsLoad();render();
+const t0=setTimeout(()=>{if(!loaded){loaded=true;render()}},10000);
+(async()=>{
+ try{
+  db=await claude.use('db');const user=await claude.use('user');
+  if(!db||!user){loaded=true;clearTimeout(t0);render();return}
+  uid=await user.id();if(!uid){loaded=true;render();return}
+  col='data/users/'+uid+'/lists/parcels';
+  try{const m=await db.doc('data/users/'+uid+'/state/scan').get();if(m.exists){const d=m.data();meta={seen:{...(d.seen||{})},last:d.last}}}catch(e){}
+  db.collection(col).onSnapshot(snap=>{
+   clearTimeout(t0);
+   const next={};snap.docs.forEach(d=>{next[d.id]={...d.data(),id:d.id}});
+   if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length&&!loaded)return;
+   items=next;loaded=true;lsSave();render();
+  },()=>{loaded=true;render()});
+ }catch(e){loaded=true;render()}
+})();
+setInterval(render,36e5);
+}
+</script>
+</body>
+</html>
