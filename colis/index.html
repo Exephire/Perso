@@ -268,7 +268,15 @@ function merge(list,src){
   if(!p.store&&!p.item)continue;
   const th=src?.threads?.[p.threadId];if(th)p.mailUrl=safeUrl(th.url);
   p.id=keyOf(p);
-  const old=items[p.id]||Object.values(items).find(o=>(p.tracking&&o.tracking===p.tracking)||(p.orderId&&o.orderId===p.orderId&&o.store.toLowerCase()===p.store.toLowerCase()));
+  let old=items[p.id]||Object.values(items).find(o=>(p.tracking&&o.tracking===p.tracking)||(p.orderId&&o.orderId===p.orderId&&o.store.toLowerCase()===p.store.toLowerCase()));
+  if(!old&&p.status==='delivered'){
+   /* a review request or receipt mail often has no order number: tie it to the open parcel of the same shop */
+   const words=w=>new Set(String(w||'').toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(x=>x.length>2));
+   const pw=words(p.item),same=Object.values(items).filter(o=>o.status!=='delivered'&&o.status!=='cancelled'&&o.store.toLowerCase()===p.store.toLowerCase());
+   const score=o=>{let k=0;for(const x of words(o.item))if(pw.has(x))k++;return k};
+   same.sort((a,b)=>score(b)-score(a));
+   if(same.length===1||(same.length&&score(same[0])>0))old=same[0];
+  }
   if(old){
    const m={...old};
    const rank={ordered:0,shipped:1,transit:2,out:3,delivered:4,cancelled:5};
@@ -289,7 +297,9 @@ function merge(list,src){
 const PROMPT=(t,blob)=>`Tu extrais des colis (achats en ligne) depuis des mails ou SMS en français ou en anglais. Aujourd'hui : ${t}.
 Pour chaque COMMANDE réelle de l'utilisateur (ignore pubs, newsletters, promos, paniers abandonnés, factures sans envoi, remboursements), renvoie un objet :
 {"threadId": id du fil source ou "", "store": boutique ou site (ex "Amazon","Vinted","AliExpress"), "item": article court (max 8 mots), "orderId": n° de commande ou "", "carrier": transporteur ou "", "tracking": n° de suivi ou "", "trackingUrl": lien https de suivi ou "", "orderDate": "YYYY-MM-DD", "eta": "YYYY-MM-DD" date de livraison prévue (si une fourchette, prends la fin ; déduis l'année ; "" si inconnue), "status": un de ordered|shipped|transit|out|delivered|cancelled}
-Plusieurs mails d'une même commande = un seul objet, avec le statut le plus récent. Réponds uniquement en JSON : {"parcels":[...]}.
+Plusieurs mails d'une même commande = un seul objet, avec le statut le plus récent.
+Un mail qui demande ton avis, une note ou une évaluation sur un achat ("Votre avis compte", "Évaluez votre commande", "Comment s'est passée votre commande ?", "review your purchase"), ou qui confirme la réception ou la livraison ("Livré", "a été livré", "remis", "delivered"), veut dire que le colis est REÇU : status "delivered", eta = la date de ce mail. Garde la boutique, l'article et le n° de commande s'ils y sont, pour qu'on le relie à la commande.
+Ignore les colis que l'utilisateur envoie ou vend lui-même, les reçus d'abonnements ou d'applis et les billets. Réponds uniquement en JSON : {"parcels":[...]}.
 
 ${blob}`;
 
@@ -301,8 +311,8 @@ async function extract(blob){
 }
 
 /* ---------- mail scan (Gmail + Outlook) ---------- */
-const Q='newer_than:45d -in:spam (category:purchases OR subject:(commande OR expédié OR expédiée OR expédition OR livraison OR livré OR colis OR order OR shipped OR shipment OR delivery OR delivered OR "out for delivery"))';
-const OQ='commande OR livraison OR expédié OR expédition OR colis OR livré OR order OR shipped OR delivery';
+const Q='newer_than:45d -in:spam (category:purchases OR subject:(commande OR expédié OR expédiée OR expédition OR livraison OR livré OR colis OR order OR shipped OR shipment OR delivery OR delivered OR "out for delivery" OR avis OR évaluez OR évaluer OR noter OR review))';
+const OQ='commande OR livraison OR expédié OR expédition OR colis OR livré OR order OR shipped OR delivery OR avis OR évaluez OR noter OR review';
 const OUT='Microsoft 365';
 const text=v=>typeof v==='string'?v:'';
 const clean=s=>text(s).replace(/[͏​-‍­﻿]+/g,'').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').replace(/https?:\/\/\S{120,}/g,'[lien]');

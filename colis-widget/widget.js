@@ -1,6 +1,6 @@
 // Mes colis: parcels on their way, each with a pixel courier walking from the shop to home.
-const Q = 'newer_than:30d -in:spam (category:purchases OR subject:(commande OR expédié OR expédiée OR livraison OR colis OR order OR shipped OR delivery))';
-const ASK_V = "v1";
+const Q = 'newer_than:45d -in:spam (category:purchases OR subject:(commande OR expédié OR expédiée OR livraison OR livré OR colis OR order OR shipped OR delivery OR delivered OR avis OR évaluez OR évaluer OR noter OR review))';
+const ASK_V = "v2";
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o });
@@ -71,9 +71,10 @@ const dateIn = (text, ref) => {
   return mo ? iso(m[3] ? +m[3] : mo < rm - 6 ? ry + 1 : ry, mo, +m[1]) : "";
 };
 const guess = rows => {
-  const out = [];
-  for (const x of rows) {
+  const out = [], reviews = [];
+  for (const x of [...rows].reverse()) {
     const all = x.subject + " " + x.snippet;
+    if (/votre avis|évaluez|évaluer|notez|noter votre|review your|rate your|comment s'est pass/i.test(all) && !/news\.|newsletter/i.test(x.who)) { reviews.push(x); continue; }
     if (/news\.|newsletter/i.test(x.who + x.subject) || /reçu|receipt|facture|invoice|bordereau|déposé|rendez-vous|cinéma|pathé|billet|ticket|abonnement|suivez vos|promo|rembours/i.test(all)) continue;
     if (!/commande|order|expédi|shipped|livraison|colis|achat|delivery/i.test(all)) continue;
     const status = /(a été|est) livré|delivered/i.test(all) ? "delivered" : /en cours de livraison|out for delivery/i.test(all) ? "out" : /expédi|shipped|en route|transit/i.test(all) ? "shipped" : "ordered";
@@ -82,8 +83,10 @@ const guess = rows => {
     const it = /Article\s*:\s*([^.\n]+)/i.exec(x.snippet) || /«\s*([^»]+?)\s*»/.exec(all) || /ton achat (.+?) a été/i.exec(x.snippet);
     const item = it ? it[1].split(/\s+/).slice(0, 5).join(" ") : "";
     const eta = dateIn(all, x.date) || (x.date ? new Date(Date.parse(x.date) + ({ ordered: 6, shipped: 3 }[status] ?? 0) * DAY).toISOString().slice(0, 10) : "");
-    if (!out.some(o => o.store === store && o.item === item)) out.push({ id: x.id, store, item, status, ordered: x.date, eta });
+    const old = out.find(o => o.store === store && (o.item === item || !item || !o.item));
+    if (old) Object.assign(old, { id: x.id, status, eta, item: old.item || item }); else out.push({ id: x.id, store, item, status, ordered: x.date, eta });
   }
+  for (const x of reviews) { const shop = x.who.replace(/^L'équipe\s+/i, "").replace(/\.(fr|com)$/i, "").trim().toLowerCase(); const o = out.find(p => p.status !== "delivered" && p.store.toLowerCase() === shop.slice(0, 16)); if (o) Object.assign(o, { status: "delivered", eta: x.date }); }
   return out;
 };
 
@@ -93,7 +96,7 @@ widget = {
   refreshMinutes: 60,
   leftOut: { small: ["refresh"] },
   async load(ctx) {
-    const r = await connector.call("search_threads", { query: Q, pageSize: 20, view: "THREAD_VIEW_SUMMARY" });
+    const r = await connector.call("search_threads", { query: Q, pageSize: 30, view: "THREAD_VIEW_SUMMARY" });
     const d = r.data;
     if (!d || typeof d !== "object") throw new Error("Gmail: unexpected reply");
     const threads = d.threads === undefined ? [] : d.threads;
@@ -107,7 +110,7 @@ widget = {
       try {
         const prompt = "Today is " + new Date(ctx.now).toISOString().slice(0, 10) + ". Below are mails, one per line: index | date | sender | subject | preview.\n" +
           "List only parcels that the reader BOUGHT and that are coming TO the reader (ignore receipts for apps or subscriptions, cinema or event tickets, ads, newsletters, parcels the reader sends or sells, hand-delivery meetups).\n" +
-          "One object per parcel (several mails about the same parcel: use the newest mail's index). Answer only a JSON array: " +
+          "One object per parcel (several mails about the same parcel: use the newest mail's index). A mail that asks the reader to rate or review a purchase (\"Votre avis compte\", \"Évaluez votre commande\"), or that confirms delivery or receipt, means that parcel was RECEIVED: status \"delivered\", eta = that mail's date; merge it with the same shop's parcel. Answer only a JSON array: " +
           '[{"i": index, "store": shop or site, max 16 letters, "item": short item in the mail\'s language, max 5 words, or "", "status": "ordered"|"shipped"|"out"|"delivered", "ordered": "YYYY-MM-DD", "eta": "YYYY-MM-DD" expected delivery (the end of a range; if none is given, estimate from the status and usual delivery times)}]. Answer [] if none.\n\n' +
           rows.map((x, i) => i + " | " + x.date + " | " + x.who + " | " + x.subject + " | " + x.snippet).join("\n");
         const a = await claude.ask(prompt, { system: askSystem, maxTokens: 900 });
@@ -125,7 +128,7 @@ widget = {
     const today = dayOf(ctx.now, ctx.timeZone);
     ctx.state.parcels = found.map(p => ({ ...p, url: url(p.id) }))
       .filter(p => p.status !== "delivered" || today - dayOf(p.eta || p.ordered, ctx.timeZone) <= 2)
-      .filter(p => isNaN(dayOf(p.eta, ctx.timeZone)) || today - dayOf(p.eta, ctx.timeZone) <= 21).slice(0, 12);
+      .filter(p => isNaN(dayOf(p.eta, ctx.timeZone)) || today - dayOf(p.eta, ctx.timeZone) <= 10).slice(0, 12);
     ctx.state.last = ctx.now;
   },
   timeline(ctx) { return midnights(ctx.now); },
@@ -148,11 +151,11 @@ widget = {
     }
     const top = big ? all[0] : null, rest = big ? all.slice(1) : all;
     const heroH = xl ? 150 : 108, regionH = (ctx.height - 40) - (big ? 32 + heroH + 16 : 0);
-    const n = small ? 1 : f === "medium" ? 2 : xl ? Math.min(6, Math.max(4, rest.length)) : 3, h = Math.floor((regionH - 32) / n);
+    const n = small ? 1 : f === "medium" ? 2 : xl ? Math.min(6, Math.max(3, rest.length)) : 3, h = Math.floor((regionH - 32) / n);
     const row = (p, i) => { const v = view(p, ctx.now, ctx.timeZone);
       const head = small ? VStack({ align: "leading", spacing: 2, ...LEFT }, t(p.store, 15, "semibold", LEFT), days(v, 28))
         : HStack({ spacing: 8, height: 20 }, t(p.store, 15, "semibold", LEFT), days(v, 15));
-      return link(p, VStack({ align: "leading", spacing: small ? 6 : 3, height: h, maxWidth: "infinity", frameAlign: "topLeading" }, head, lane(w, small ? h - 62 : Math.min(40, h - 25), v, i))); };
+      return link(p, VStack({ align: "leading", spacing: small ? 6 : 3, height: h, maxWidth: "infinity", frameAlign: "topLeading" }, head, lane(w, small ? h - 62 : Math.min(xl ? 64 : 40, h - 25), v, i))); };
     const go = all.filter(p => p.status !== "delivered").length;
     const label = big ? (rest.length ? rest.length + (rest.length > 1 ? " autres colis" : " autre colis") : "Rien d'autre en route") : small ? "Colis" : go ? go + " colis" : "Mes colis";
     const list = rest.length ? List({ id: "colis", spacing: 0 }, Header({ height: 32, padding: { trailing: small || big ? 0 : 32 } }, title(label)), rest.map(row))
