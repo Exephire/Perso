@@ -164,31 +164,24 @@ def jingle():
 
 
 events = json.loads((ep / 'events.json').read_text())
-last_cut = -1
 for e in events:
     t, ty = e['t'], e['type']
-    if ty == 'cut':
-        if t - last_cut > 0.5 and t > 0.1:
-            add(sfx, whoosh(), t - 0.18, 0.22, rng.uniform(-.5, .5))
-        last_cut = t
+    if ty == 'transition':
+        add(sfx, whoosh(0.45), t - 0.25, 0.18)
     elif ty == 'pop':
-        add(sfx, pop(), t, 0.35, rng.uniform(-.3, .3))
+        add(sfx, pop(), t, 0.16)
     elif ty == 'stat':
-        add(sfx, stat(), t, 0.5)
+        add(sfx, stat(), t, 0.3)
     elif ty == 'ding':
-        add(sfx, ding(), t, 0.25)
+        add(sfx, ding(), t, 0.12)
     elif ty == 'dig':
-        add(sfx, thud(), t, 0.5)
-    elif ty == 'block':
-        add(sfx, block(), t, 0.25, rng.uniform(-.6, .6))
+        add(sfx, thud(), t, 0.3)
     elif ty == 'pour':
-        add(sfx, pour(), t, 0.3)
+        add(sfx, pour(), t, 0.15)
     elif ty == 'rain':
-        add(sfx, rain_noise(e['d']), t, 0.12)
-    elif ty == 'alarm':
-        add(sfx, alarm(), t, 0.12)
+        add(sfx, rain_noise(e['d']), t, 0.08)
     elif ty == 'jingle':
-        add(sfx, jingle(), t, 0.35)
+        add(sfx, jingle(), t, 0.25)
 
 mix = music * 0.55 + sfx * 0.8
 mix[:, 0] += voice * 1.0

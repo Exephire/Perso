@@ -65,13 +65,12 @@ function setup(tl) {
     c.t1 = nx && nx.line === c.line ? nx.words[0].t0 - 0.04 : c.line.end + 0.12;
   });
   buildShots(); buildLabels();
-  for (const s of shots) events.push({ t: s.t, type: 'cut' });
-  for (const l of labels) events.push({ t: l.t, type: l.sfx || 'pop' });
-  events.push({ t: S.dig + 0.15, type: 'dig' }, { t: S.dig + 0.8, type: 'dig' }, { t: S.dig + 1.4, type: 'dig' });
+  // bruitages dosés : seulement les grands changements de scène et quelques mots-clés
+  for (const sc of ['dig', 'tease', 'cta']) events.push({ t: S[sc], type: 'transition' });
+  for (const l of labels) if (l.sfx) events.push({ t: l.t, type: l.sfx });
+  events.push({ t: S.dig + 0.3, type: 'dig' }, { t: S.dig + 1.1, type: 'dig' });
   events.push({ t: S.found + 0.3, type: 'pour' });
   events.push({ t: S.rain, type: 'rain', d: E.rain - S.rain });
-  events.push({ t: S.warn + 0.05, type: 'alarm' });
-  for (let r = 0; r < WALL_ROWS; r++) events.push({ t: wallRowTime(r), type: 'block' });
   events.push({ t: S.cta + 0.2, type: 'jingle' });
   events.sort((a, b) => a.t - b.t);
   window.EVENTS = events;
@@ -113,22 +112,22 @@ function camera(t) {
 let labels = [];
 function buildLabels() {
   const L = (scene, t, text, x, y, o = {}) => labels.push(Object.assign({ scene, t, text, x, y, rot: -3, size: 84 }, o));
-  L('found', Wd('found', 'fondations'), 'FONDATIONS', 0, 300, { size: 96 });
+  L('found', Wd('found', 'fondations'), 'FONDATIONS', 0, 300, { size: 96, sfx: 'pop' });
   L('depth', Wd('depth', '80'), '80 CM', 150, 120, { size: 120, sfx: 'stat' });
   L('depth', Wd('depth', 'gel'), '❄ GEL', 330, -110, { size: 80, color: '#7FD3FF', rot: 4 });
-  L('slab', Wd('slab', 'dalle'), 'DALLE', 0, 90, { size: 100 });
+  L('slab', Wd('slab', 'dalle'), 'DALLE', 0, 90, { size: 100, sfx: 'pop' });
   L('walls', Wd('walls', 'parpaing'), 'PARPAING', -40, -560, { size: 76, rot: -5 });
   L('walls', Wd('walls', 'brique'), 'BRIQUE', 60, -440, { size: 76, rot: 3 });
   L('walls', Wd('walls', 'béton'), 'BÉTON', -10, -320, { size: 76, rot: -2 });
-  L('bearing', Wd('bearing', 'porteurs'), 'MURS PORTEURS', 0, -830, { size: 84 });
-  L('warn', Wd('warn', 'jamais'), 'PAS SANS UN PRO', -170, -440, { size: 66, color: '#FF5A4E', sfx: 'stat' });
+  L('bearing', Wd('bearing', 'porteurs'), 'MURS PORTEURS', 0, -830, { size: 84, sfx: 'pop' });
+  L('warn', Wd('warn', 'jamais'), 'PAS SANS UN PRO', -170, -440, { size: 66, color: '#FF5A4E' });
   L('roof', Wd('roof', 'charpente'), 'CHARPENTE', 0, -860, { size: 84 });
   L('roof', Wd('roof', 'toit'), 'TOIT', 260, -720, { size: 84, rot: 6 });
   L('rain', Wd('rain', 'hors'), "HORS D'EAU ✓", 0, -860, { size: 88, color: '#7CE07C', sfx: 'ding' });
   L('windows', Wd('windows', 'hors'), "HORS D'AIR ✓", 0, -540, { size: 88, color: '#7CE07C', sfx: 'ding' });
   L('finish', Wd('finish', 'placo'), 'PLACO', -110, -470, { size: 78, rot: -4 });
   L('finish', Wd('finish', 'câbles'), 'CÂBLES', 150, -420, { size: 78, rot: 3 });
-  L('finish', Wd('finish', 'peinture'), 'PEINTURE', 0, -560, { size: 84, rot: -2 });
+  L('finish', Wd('finish', 'peinture'), 'PEINTURE', 0, -560, { size: 84, rot: -2, sfx: 'pop' });
   labels.forEach(l => l.end = E[l.scene]);
 }
 

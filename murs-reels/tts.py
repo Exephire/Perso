@@ -14,7 +14,7 @@ from kokoro_onnx import Kokoro
 
 ep = Path(__file__).parent / sys.argv[1]
 models = Path(sys.argv[2] if len(sys.argv) > 2 else '.')
-SPEED, GAP, LEAD, TAIL = 1.12, 0.22, 0.35, 1.6
+SPEED, GAP, LEAD, TAIL = 1.0, 0.3, 0.35, 1.6
 
 k = Kokoro(str(models / 'kokoro-v1.0.onnx'), str(models / 'voices-v1.0.bin'))
 script = json.loads((ep / 'script.json').read_text())
@@ -37,33 +37,56 @@ def weight(word):
 
 chunks, lines, t = [], [], LEAD
 sr = 24000
-PUNCT_GAP = {',': 0.10, ':': 0.16, '…': 0.22, '.': 0.2, '?': 0.2, '!': 0.2, ';': 0.14}
-
-
-def phrases(text):
-    """Découpe en morceaux terminés par une ponctuation (gardée pour l'intonation)."""
-    return [p.strip() for p in re.findall(r"[^,:;…?!.]+[,:;…?!.]*", text) if p.strip(' ,:;…?!.')]
+def pauses_in(s, sr):
+    """Silences internes (> 80 ms) détectés avec un seuil relatif au niveau de la phrase."""
+    env = np.convolve(np.abs(s), np.ones(int(sr * 0.02)) / int(sr * 0.02), 'same')
+    quiet = env < 0.08 * np.percentile(env, 95)
+    out, i = [], 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            if (j - i) / sr > 0.08 and i > sr * 0.15 and j < len(s) - sr * 0.15:
+                out.append((i / sr, j / sr))
+            i = j
+        else:
+            i += 1
+    return out
 
 
 for ln in script['lines']:
-    shows, says = phrases(ln['show']), phrases(ln.get('say', ln['show']))
-    assert len(shows) == len(says), (shows, says)
-    parts, wt, cur = [], [], 0.0
-    for show, say in zip(shows, says):
-        samples, sr = k.create(say, voice='ff_siwis', speed=SPEED, lang='fr-fr')
-        s = trim(np.asarray(samples, dtype=np.float32), sr)
-        pd = len(s) / sr
-        words = [x for x in re.sub(r"\s+([:;?!…])", "\u00a0\\1", show).split(' ') if x]
-        w = np.array([weight(x) for x in words], dtype=float)
-        unit, c = pd / w.sum(), cur
-        for x, wi in zip(words, w):
-            wt.append({'w': x, 't0': round(t + c, 3), 't1': round(t + c + wi * unit, 3)})
-            c += wi * unit
-        gap = PUNCT_GAP.get(say.rstrip()[-1], 0.08)
-        parts.append(s); parts.append(np.zeros(int(gap * sr), dtype=np.float32))
-        cur += pd + gap
-    s = np.concatenate(parts[:-1])
+    # une seule génération par phrase entière : intonation naturelle
+    say = ln.get('say', ln['show'])
+    samples, sr = k.create(say, voice='ff_siwis', speed=SPEED, lang='fr-fr')
+    s = trim(np.asarray(samples, dtype=np.float32), sr)
     dur = len(s) / sr
+    split = lambda txt: [x for x in re.sub(r"\s+([:;?!…])", "\u00a0\\1", txt).split(' ') if x]
+    words, swords = split(ln['show']), split(say)
+    assert len(words) == len(swords), (words, swords)
+    # poids = nombre de phonèmes réellement prononcés pour chaque mot
+    w = np.array([max(1, len(re.sub(r"[ˈˌ ]", '', k.tokenizer.phonemize(re.sub(r"[^\w'À-ÿ-]", '', x) or x, 'fr-fr')))) for x in swords], float)
+    punct = [n for n, x in enumerate(words[:-1]) if re.search(r'[,:;…?!.]$', x)]
+    anchors, free = {}, pauses_in(s, sr)
+    speech = dur - sum(b - a for a, b in free)
+    for n in punct:  # la pause la plus proche de l'endroit attendu
+        if not free:
+            break
+        exp = w[:n + 1].sum() / w.sum() * speech
+        p = min(free, key=lambda p: abs(p[0] - exp))
+        if abs(p[0] - exp) < 0.6:
+            anchors[n] = p
+            free = [q for q in free if q[0] > p[0]]
+    wt, seg_start, a = [], 0.0, 0
+    for b in sorted(anchors) + [len(words) - 1]:
+        idx = list(range(a, b + 1))
+        seg_end = anchors[b][0] if b in anchors else dur
+        unit, cur = (seg_end - seg_start) / w[idx].sum(), seg_start
+        for n in idx:
+            wt.append({'w': words[n], 't0': round(t + cur, 3), 't1': round(t + cur + w[n] * unit, 3)})
+            cur += w[n] * unit
+        seg_start = anchors[b][1] if b in anchors else dur
+        a = b + 1
     lines.append({'scene': ln['scene'], 'start': round(t, 3), 'end': round(t + dur, 3), 'words': wt})
     chunks.append((t, s))
     t += dur + GAP
