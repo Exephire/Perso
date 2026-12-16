@@ -3,9 +3,9 @@
 # Usage : ./build.sh ep1 /chemin/vers/modeles_kokoro
 set -euo pipefail
 cd "$(dirname "$0")"
-EP=${1:-ep1}; MODELS=${2:-.}
+EP=${1:-ep1}; MODELS=${2:-.}; PAGE=${3:-reel.html}
 python3 tts.py "$EP" "$MODELS"
-node render.js "$EP"            # écrit aussi $EP/events.json pour les bruitages
+node render.js "$EP" --page "$PAGE"            # écrit aussi $EP/events.json pour les bruitages
 python3 sound.py "$EP"
 OUT="$EP/reel-$EP.mp4"
 ffmpeg -loglevel error -y -i "$EP/video_only.mp4" -i "$EP/mix.wav" \

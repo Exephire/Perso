@@ -1,0 +1,48 @@
+{
+  "title": "Quel mur, quelle cheville ?",
+  "episode": 0,
+  "lines": [
+    {"scene": "intro1", "show": "Une étagère, une télé, un simple cadre…"},
+    {"scene": "intro2", "show": "Avant de percer, il y a une seule question à se poser : c'est quoi, ton mur ?"},
+    {"scene": "intro3", "show": "Parce qu'une cheville qui tient parfaitement dans le béton peut lâcher direct dans du placo."},
+
+    {"scene": "knock1", "show": "Premier test, et il est gratuit : toque sur ton mur."},
+    {"scene": "knock2", "show": "Ça sonne creux ? C'est presque toujours du placo."},
+    {"scene": "knock3", "show": "Ça sonne plein et sourd ? Là, c'est du dur : béton, brique ou parpaing.", "say": "Ça sonne plein et sourd ? Là, c'est du dur : béton, brique ou parpin."},
+    {"scene": "dust1", "show": "Pour savoir lequel, regarde la poussière quand tu perces."},
+    {"scene": "dust2", "show": "Poussière blanche : c'est du plâtre, donc du placo."},
+    {"scene": "dust3", "show": "Rouge ou orange : c'est de la brique."},
+    {"scene": "dust4", "show": "Grise, et la mèche force fort : c'est du béton."},
+    {"scene": "dust5", "show": "Grise, mais d'un coup la mèche avance toute seule : tu es tombé dans le vide d'un parpaing ou d'une brique creuse.", "say": "Grise, mais d'un coup la mèche avance toute seule : tu es tombé dans le vide d'un parpin ou d'une brique creuse."},
+
+    {"scene": "beton1", "show": "Le béton, c'est le plus solide de tous. Mais c'est aussi le plus dur à percer."},
+    {"scene": "beton2", "show": "Il te faut une perceuse en mode percussion, et une mèche spéciale béton."},
+    {"scene": "beton3", "show": "Ensuite, une cheville en nylon : quand tu visses, elle gonfle et se bloque dans le trou."},
+    {"scene": "beton4", "show": "La règle d'or : la mèche a le même diamètre que la cheville. Cheville de 6, mèche de 6.", "say": "La règle d'or : la mèche a le même diamètre que la cheville. Cheville de six, mèche de six."},
+    {"scene": "beton5", "show": "Pour du très lourd, comme une télé ou un meuble suspendu, passe aux chevilles en métal."},
+
+    {"scene": "brique1", "show": "La brique pleine, c'est presque pareil : percussion, et cheville nylon."},
+    {"scene": "brique2", "show": "Mais attention : la plupart des briques récentes sont creuses, comme le parpaing.", "say": "Mais attention : la plupart des briques récentes sont creuses, comme le parpin."},
+    {"scene": "brique3", "show": "Là, coupe la percussion. Sinon, tu casses les alvéoles et ton trou devient énorme."},
+    {"scene": "brique4", "show": "Prends une cheville longue, faite pour les murs creux : elle se tord et fait un nœud dans le vide."},
+    {"scene": "brique5", "show": "Et pour du lourd dans du creux, la solution des pros : le scellement chimique."},
+    {"scene": "brique6", "show": "Une résine qui remplit les trous, puis durcit comme de la pierre."},
+
+    {"scene": "placo1", "show": "Le placo, c'est une plaque de plâtre d'à peine plus d'un centimètre, avec du vide derrière."},
+    {"scene": "placo2", "show": "Une cheville classique là-dedans ? Elle tourne dans le vide et ne tient rien."},
+    {"scene": "placo3", "show": "Pour un cadre, pas besoin de perceuse : un crochet X, avec son petit clou planté en biais.", "say": "Pour un cadre, pas besoin de perceuse : un crochet ixe, avec son petit clou planté en biais."},
+    {"scene": "placo4", "show": "Pour un miroir ou une petite étagère : une cheville autoforeuse, qui se visse directement dans la plaque."},
+    {"scene": "placo5", "show": "Plus lourd ? La cheville Molly : en serrant, elle s'écrase derrière la plaque comme une fleur.", "say": "Plus lourd ? La cheville Moli : en serrant, elle s'écrase derrière la plaque comme une fleur."},
+    {"scene": "placo6", "show": "Ou la cheville à bascule : une petite barre qui pivote derrière le placo."},
+    {"scene": "placo7", "show": "Pour une télé ou des placards, vise les montants en métal cachés derrière, environ tous les 60 centimètres.", "say": "Pour une télé ou des placards, vise les montants en métal cachés derrière, environ tous les soixante centimètres."},
+
+    {"scene": "safe1", "show": "Un dernier réflexe : ne perce jamais juste au-dessus, en dessous ou à côté d'une prise. Les câbles passent souvent par là."},
+    {"scene": "safe2", "show": "Et si tu es locataire : quelques trous pour accrocher tes affaires, c'est normal. Rebouche-les avec un peu d'enduit avant de partir."},
+
+    {"scene": "recap1", "show": "Je résume : ça sonne creux, c'est du placo. Ça sonne plein, c'est du dur."},
+    {"scene": "recap2", "show": "Placo : crochet X, autoforeuse, Molly ou bascule.", "say": "Placo : crochet ixe, autoforeuse, Moli ou bascule."},
+    {"scene": "recap3", "show": "Béton et brique pleine : cheville nylon."},
+    {"scene": "recap4", "show": "Brique creuse et parpaing : cheville longue, ou scellement chimique.", "say": "Brique creuse et parpin : cheville longue, ou scellement chimique."},
+    {"scene": "outro", "show": "Voilà. Maintenant, tu peux tout accrocher !"}
+  ]
+}

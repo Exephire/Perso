@@ -163,6 +163,22 @@ def jingle():
     return out
 
 
+def knock(hollow):
+    t = tt(0.5 if hollow else 0.18)
+    f0 = 140 if hollow else 220
+    body = np.sin(2 * np.pi * f0 * t) * np.exp(-t * (9 if hollow else 40))
+    click = lowpass(rng.standard_normal(len(t)), 3000) * np.exp(-t * 120)
+    return body + 0.5 * click
+
+
+def drill_sound(d):
+    t = tt(d)
+    f = 180 + 40 * np.sin(2 * np.pi * 3 * t)
+    motor = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.25
+    e = np.minimum(1, t / 0.08) * np.minimum(1, (d - t) / 0.12)
+    return lowpass(motor + 0.3 * rng.standard_normal(len(t)), 2500) * e
+
+
 events = json.loads((ep / 'events.json').read_text())
 for e in events:
     t, ty = e['t'], e['type']
@@ -180,6 +196,10 @@ for e in events:
         add(sfx, pour(), t, 0.15)
     elif ty == 'rain':
         add(sfx, rain_noise(e['d']), t, 0.08)
+    elif ty == 'knock':
+        add(sfx, knock(e.get('hollow')), t, 0.6)
+    elif ty == 'drill':
+        add(sfx, drill_sound(max(0.2, e['d'])), t, 0.07)
     elif ty == 'jingle':
         add(sfx, jingle(), t, 0.25)
 

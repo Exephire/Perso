@@ -13,6 +13,14 @@ MAJUSCULES qui « poppent », des sous-titres karaoké mot à mot (mot actif en 
 | 4 | Reconnaître son mur | à faire |
 | 5 | Quelle cheville choisir | à faire |
 
+## Vidéo « Quel mur, quelle cheville ? »
+`fixations/video-fixations.mp4` : 2 min 30 en vertical, même style. Elle explique comment
+reconnaître son mur (toc-toc, couleur de la poussière), puis quoi utiliser dans le béton, la
+brique pleine, la brique creuse et le parpaing, et le placo (crochet X, autoforeuse, Molly,
+bascule, montants), avec les bons réflexes (prises, trous de locataire) et un résumé.
+Animation : `fixations.html` (fonctions communes dans `lib.js`).
+Construction : `./build.sh fixations dossier_modeles fixations.html`.
+
 ## Fabrication
 - `epN/script.json` : le texte (`show` = sous-titres, `say` = prononciation si différente).
 - `tts.py` : voix Kokoro (`ff_siwis`), phrase par phrase, et timeline mot à mot.

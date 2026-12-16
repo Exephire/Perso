@@ -10,6 +10,7 @@ const dir = path.join(__dirname, ep);
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const fps = Number(arg('--fps') || 30);
 const stills = arg('--stills');
+const pageFile = arg('--page') || 'reel.html';
 
 // data.js = timeline + numéro d'épisode, chargé par reel.html
 const tl = JSON.parse(fs.readFileSync(path.join(dir, 'timeline.json')));
@@ -20,9 +21,12 @@ fs.writeFileSync(path.join(dir, 'data.js'), 'window.TIMELINE = ' + JSON.stringif
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
-  await page.goto('file://' + path.join(__dirname, 'reel.html') + `?capture&ep=${ep}`);
+  await page.goto('file://' + path.join(__dirname, pageFile) + `?capture&ep=${ep}`);
   await page.evaluate(() => window.ready);
   const events = await page.evaluate(() => window.EVENTS);
+  await page.evaluate(() => window.render(1));
+  const miss = await page.evaluate(() => window.MISSES || []);
+  if (miss.length) console.error('MOTS INTROUVABLES', [...new Set(miss)].join(' '));
   fs.writeFileSync(path.join(dir, 'events.json'), JSON.stringify(events));
 
   if (stills) {
@@ -31,6 +35,8 @@ fs.writeFileSync(path.join(dir, 'data.js'), 'window.TIMELINE = ' + JSON.stringif
       await page.evaluate(t => window.render(t), t);
       await page.screenshot({ path: path.join(dir, 'stills', `t${t.toFixed(2)}.png`) });
     }
+    const m2 = await page.evaluate(() => window.MISSES || []);
+    if (m2.length) console.error('MOTS INTROUVABLES', [...new Set(m2)].join(' '));
     await browser.close();
     return;
   }
