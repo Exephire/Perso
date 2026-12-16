@@ -1,0 +1,21 @@
+{
+  "title": "Comment on construit une maison",
+  "episode": 1,
+  "lines": [
+    {"scene": "hook",     "show": "Ta maison tient debout grâce à un truc que tu ne vois jamais."},
+    {"scene": "xray",     "show": "Regarde sous tes pieds."},
+    {"scene": "dig",      "show": "Avant la toute première brique, on creuse."},
+    {"scene": "found",    "show": "Et on coule du béton dans la terre : les fondations."},
+    {"scene": "depth",    "show": "Souvent 80 centimètres sous le sol, pour que le gel ne fasse pas bouger la maison.", "say": "Souvent quatre-vingts centimètres sous le sol, pour que le gel ne fasse pas bouger la maison."},
+    {"scene": "slab",     "show": "Par-dessus, une dalle de béton : c'est le sol de ta maison."},
+    {"scene": "walls",    "show": "Ensuite, on monte les murs. En parpaing, en brique, ou en béton.", "say": "Ensuite, on monte les murs. En parpin, en brique, ou en béton."},
+    {"scene": "bearing",  "show": "Ce sont les murs porteurs : ils portent tout le poids de la maison."},
+    {"scene": "warn",     "show": "Eux, on n'y touche jamais sans un pro."},
+    {"scene": "roof",     "show": "Puis la charpente et le toit."},
+    {"scene": "rain",     "show": "Là, la maison est hors d'eau : la pluie ne rentre plus."},
+    {"scene": "windows",  "show": "On pose les fenêtres et les portes : elle est hors d'air."},
+    {"scene": "finish",   "show": "Et seulement à la toute fin… le placo, les câbles et la peinture."},
+    {"scene": "tease",    "show": "Mais béton, brique ou parpaing… c'est quoi la vraie différence ?", "say": "Mais béton, brique ou parpin… c'est quoi la vraie différence ?"},
+    {"scene": "cta",      "show": "C'est l'épisode 2. Abonne-toi pour ne pas le rater !", "say": "C'est l'épisode deux. Abonne-toi pour ne pas le rater !"}
+  ]
+}
